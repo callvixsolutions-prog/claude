@@ -15,7 +15,7 @@
 
 ## Pricing
 - $399/month base, plus $2.99 per answered inbound call and $0.99 per outbound follow-up call when used. Call length does not change the rate per answered inbound call; the total still rises with call volume and any add-ons.
-- The base covers live answering, qualification and appointment booking by the client's rules, Monday–Friday 9am–6pm in the client's local time, urgent-call triage and escalation during covered hours, and reporting on the calls Callvix handles.
+- The base covers live answering, qualification and appointment booking by the client's rules for nine consecutive hours each weekday (Monday–Friday) in a window the client chooses in the client's time zone, urgent-call triage and escalation during covered hours, and reporting on the calls Callvix handles.
 - Without the CRM Management add-on, booking and call details are shared with the client's team using the method agreed during setup.
 - Optional add-ons: After-Hours Coverage $199/month (evenings, during an agreed window; overnight coverage is not offered), Weekend Coverage $149/month (during agreed windows), CRM Management $99/month.
 - CRM Management means a representative manually enters agreed call notes and booking details in the client's own CRM, for the calls the agreed workflow covers, using account access the client grants and can revoke. Access and workflow are confirmed during setup. This is manual work by a person, not a native integration, an API connection or automatic data synchronization, and Callvix has no partnership with any CRM vendor.

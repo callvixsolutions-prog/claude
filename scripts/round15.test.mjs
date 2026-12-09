@@ -63,7 +63,7 @@ test('the homepage shows one call and one handoff sheet', () => {
 test('the facts search and AI tools read are plain HTML text on the homepage', () => {
   const FACTS = ['Answered by trained people, not an AI voice bot', 'Callvix Solutions is a human pest control answering service for U.S. pest control companies.', 'Trained people answer in your company name', 'Callvix Solutions works only with pest control companies', 'Our representatives only handle pest control calls',
     '$399/month + $2.99 per answered inbound call', '$399 / month', '$2.99 / answered inbound call', '$0.99 per outbound follow-up, when used.',
-    'Mon–Fri, 9am–6pm your company’s local time', '9am–6pm, your company’s local time — included', 'Overnight coverage is not offered.',
+    '9 consecutive hours Mon–Fri, your window', 'Nine consecutive hours a day, in a window you choose in your time zone — included', 'nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone', 'Overnight coverage is not offered.',
     'Month-to-month, with no long-term contract.', 'using access you grant and can revoke',
     'It’s manual work by a person — no native integration or automatic sync.'];
   for (const fact of FACTS) assert.ok(text.includes(fact), `missing from visible text: "${fact}"`);
@@ -187,8 +187,10 @@ test('the homepage structured data is byte-identical to before the rebuild', () 
      contactPoint on the Organization.
      31 Oct 2026 (owner brief, keyword cannibalization): the Service is now the homepage's own entity (name and
      serviceType "Pest control answering service", url "/", per answered inbound call, the /pricing OfferCatalog),
-     and the seven visible FAQ answers are a FAQPage. */
-  assert.equal(createHash('sha256').update(blocks).digest('hex'), 'e17fa4375de9bea9dd234d0d1016d1daccfe49f98a956ffd2fab913d4c2cbe58',
+     and the seven visible FAQ answers are a FAQPage.
+     9 Dec 2026 (owner decision): base hours are nine consecutive hours each weekday in a window the client
+     chooses, in the Service description and the hours FAQ answer. */
+  assert.equal(createHash('sha256').update(blocks).digest('hex'), '425baed2a7d42026077d32c40b90a592105ef3ba552dfc388d022fe5d2047716',
     'Round 15 changed markup and CSS only. If the JSON-LD is meant to change, that is its own decision: update this hash with it.');
   assert.equal(count(blocks, '"@type": "FAQPage"'), 1, 'one FAQPage, for the seven visible answers');
   assert.equal(count(main, 'class="h19-qa"'), 7, 'seven FAQ answers, all visible');

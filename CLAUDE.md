@@ -52,7 +52,8 @@ Never write "integrates with", "syncs to", "connects directly to" or "partner". 
 its trademark disclaimer. A false integration claim ends a sales call.
 
 Other standing accuracy rules:
-- Base coverage is **Mon–Fri 9am–6pm client local time**. It is not 24/7. After-Hours ($199/mo) and Weekend
+- Base coverage is **nine consecutive hours each weekday, Mon–Fri, in a window the client chooses in the client's time zone**
+  (owner decision, 9 Dec 2026; never a fixed 9am–6pm). It is not 24/7. After-Hours ($199/mo) and Weekend
   ($149/mo) are paid add-ons; CRM Management is $99/mo.
 - Pricing is $399/mo base + $2.99 per answered inbound call + $0.99 per outbound follow-up. Flat per call, never per minute.
   Never write "per inbound call" without "answered".
