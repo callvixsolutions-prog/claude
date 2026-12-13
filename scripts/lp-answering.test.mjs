@@ -187,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261213b"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261214a"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -514,4 +514,16 @@ test('form measurement (13 Dec 2026): details_started ignores button focus, deta
   h2.input({ target: { type: 'text', name: 'name', value: 'Da' } });
   h2.pointerdown();
   assert.deepEqual(events, ['details_started', 'details_edited'], 'one start, one edit');
+});
+
+test('14 Dec 2026: no line under the video; desktop price card in two columns with the terms underneath', () => {
+  assert.doesNotMatch(PAGE_RAW, /Listen for|one-minute version|cv3b-video-title/, 'video line removed (owner)');
+  assert.doesNotMatch(JS, /cv3b-video-title/, 'fallback player no longer points at the removed line');
+  assert.match(JS, /v\.setAttribute\('aria-label', 'Video: how a call is handled'\)/);
+  const bill = between(PAGE, '<div class="bill">', '<p class="pricing-cta">');
+  assert.ok(bill.indexOf('<div class="bill__a">') < bill.indexOf('class="percall"') && bill.indexOf('class="percall"') < bill.indexOf('<div class="bill__b">'), 'price + per call in the first column');
+  assert.ok(bill.indexOf('<div class="bill__b">') < bill.indexOf('addons--in') && bill.indexOf('addons--in') < bill.indexOf('class="never"'), 'add-ons, included, never billed in the second column');
+  const desk = between(LCSS, '@media (min-width:900px){\n  .bill{grid-template-columns:1fr}', '\n}');
+  assert.match(desk, /\.bill__main\{display:grid;grid-template-columns:1fr 1fr/);
+  assert.match(desk, /\.bill \.terms\{display:grid;grid-template-columns:1fr 1fr/);
 });

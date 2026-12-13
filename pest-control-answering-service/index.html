@@ -379,8 +379,23 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
   .copy .appt{order:5;margin-top:14px}
   .copy .cta{order:4}
 }
+
+/* Desktop pricing (14 Dec 2026): the navy card spans the width in two columns (price + per call | add-ons + included +
+   never billed), and the billing terms sit underneath in two columns, so no tall card next to a short column. */
+@media (min-width:900px){
+  .bill{grid-template-columns:1fr}
+  .bill__main{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;padding:32px 36px}
+  .bill__b .addons--in{margin-top:0;padding-top:0;border-top:0}
+  .addons--in table{font-size:16px}
+  .bill .terms{display:grid;grid-template-columns:1fr 1fr;column-gap:48px;padding:0 4px}
+  .bill .terms h3:nth-of-type(1){grid-column:1;grid-row:1}
+  .bill .terms p:nth-of-type(1){grid-column:1;grid-row:2 / span 2}
+  .bill .terms h3:nth-of-type(2){grid-column:2;grid-row:1;margin-top:0}
+  .bill .terms p:nth-of-type(2){grid-column:2;grid-row:2}
+  .bill .terms .nosetup{grid-column:2;grid-row:3}
+}
 </style>
-<script src="/pest-control-answering-service/assets/cv3b.js?v=20261213b" defer></script>
+<script src="/pest-control-answering-service/assets/cv3b.js?v=20261214a" defer></script>
 </head>
 <body id="top">
 <svg class="cv3b-sprite" aria-hidden="true" focusable="false">
@@ -480,12 +495,15 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
     <p class="sec-lede">One monthly fee for your coverage window, a charge for each billable call, and add-ons only if you want them.</p>
     <div class="bill">
       <div class="bill__main">
+        <div class="bill__a">
         <p class="amt">$399 <small>a month</small></p>
         <p>Answering for nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone.</p>
         <div class="percall">
           <div><b>$2.99</b>per billable inbound call we answer</div>
           <div><b>$0.99</b>per outbound call where someone answers or we leave a voicemail</div>
         </div>
+        </div>
+        <div class="bill__b">
         <div class="addons addons--in">
           <h3>Optional add-ons, per month</h3>
           <table>
@@ -496,6 +514,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
         </div>
         <p class="included"><b>Included:</b> booking into times you’ve approved, details to your office by text or email, and a monthly report on your calls.</p>
         <p class="never"><b>Never billed:</b> spam and robocalls, wrong numbers, missed calls, callers who hang up before we answer, outbound calls with no answer and no voicemail, and sales or marketing calls to your line (listed separately on your report).</p>
+        </div>
       </div>
       <div>
         <div class="terms">
@@ -598,7 +617,6 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
         <span class="cv3b-video__play"><span class="cv3b-video__play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z"/></svg></span>Play</span>
       </button>
     </div>
-    <p id="cv3b-video-title" tabindex="-1"><b>The one-minute version.</b> Listen for your company’s name, the service-area check and the booking.</p>
   </div>
 </template>
 
