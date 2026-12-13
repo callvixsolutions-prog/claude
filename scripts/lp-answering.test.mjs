@@ -263,7 +263,7 @@ test('D2 opening (13 Dec 2026): eyebrow, headline, sentence, booking row, Book +
   const copy = between(PAGE, '<div class="copy">', '<figure class="scene">');
   assert.deepEqual([...copy.matchAll(/class="(eyebrow|lede|appt|cta|quote-mini)"|<h1 /g)].map((m) => m[1] || 'h1'), ['eyebrow', 'h1', 'lede', 'appt', 'cta', 'quote-mini']);
   assert.match(copy, /<h1 id="cv3b-hero-title">Stay on the job\. <span>We’ll take the call\.<\/span><\/h1>/);
-  assert.match(copy, /<p class="lede">When you or your office can’t pick up, a real person answers in your company’s name and books jobs that fit your rules into times you’ve approved\.<\/p>/);
+  assert.match(copy, /<p class="lede">When you or your office can’t pick up, a real person answers in your company’s name\. If the job fits your rules, we book it into a time you’ve approved\.<\/p>/, 'two-sentence opening (owner, 14 Dec 2026)');
   assert.equal(text(between(copy, '<div class="appt"', '</div>')).replace(/^[^>]*>\s*/, ''), 'New booking Tue 9–11 am General pest visit · Dana R., ants in the kitchen');
   assert.match(copy, /<q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes\.<\/q><cite><b>Omar Abouhussein<\/b>, Owner, PestMaster of Naperville &amp; Wheaton, IL<\/cite>/);
   assert.match(LCSS, /@media \(max-width:899px\)\{[^}]*\.scene \.appt\{display:none\}\s*\.quote-mini\{display:none\}/, 'no hero quote on phones');
