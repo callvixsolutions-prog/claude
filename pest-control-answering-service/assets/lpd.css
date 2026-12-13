@@ -362,3 +362,8 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
   .bill .terms p:nth-of-type(2){grid-column:2;grid-row:2}
   .bill .terms .nosetup{grid-column:2;grid-row:3}
 }
+/* 14 Dec 2026: the text beside the video was removed, so the video block is one column and spans the quote width (it was stuck in the left 1.3fr column on desktop). */
+.proof .video{grid-template-columns:1fr}
+.proof .cv3b-video__frame{box-shadow:none}
+/* 14 Dec 2026: once the setup columns stack (tablets), the call-instruction card fills the width like the office-record card above it. */
+@media (max-width:899px){.setup .sheet{max-width:none}}

@@ -539,3 +539,14 @@ test('14 Dec 2026: two booking steps on the form and the calendar page; booked m
   assert.doesNotMatch(fn, /steps\[2\]/);
 });
 
+
+test('14 Dec 2026: the video spans the quote width on desktop (one column), no shadow ring on navy; instruction card full width on tablets', () => {
+  // The text beside the video was removed, so the 1.3fr/1fr grid left the video in a half-width column on desktop.
+  const last = (sel) => { const all = [...LCSS.matchAll(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}', 'g'))]; return all.length ? all[all.length - 1][1] : ''; };
+  assert.match(last('.proof .video'), /grid-template-columns:1fr(;|$)/);
+  assert.match(last('.proof .cv3b-video__frame'), /box-shadow:none/);
+  assert.match(LCSS, /@media \(max-width:899px\)\{\.setup \.sheet\{max-width:none\}\}/);
+  // and the inlined copy matches the stylesheet
+  const inl = PAGE_RAW.match(/^<style id="lpd-css">\n?([\s\S]*?)<\/style>/m)[1];
+  assert.ok(inl.includes('.proof .video{grid-template-columns:1fr}') && inl.includes('.proof .cv3b-video__frame{box-shadow:none}') && inl.includes('.setup .sheet{max-width:none}'));
+});
