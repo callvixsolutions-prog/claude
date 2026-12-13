@@ -550,3 +550,16 @@ test('14 Dec 2026: the video spans the quote width on desktop (one column), no s
   const inl = PAGE_RAW.match(/^<style id="lpd-css">\n?([\s\S]*?)<\/style>/m)[1];
   assert.ok(inl.includes('.proof .video{grid-template-columns:1fr}') && inl.includes('.proof .cv3b-video__frame{box-shadow:none}') && inl.includes('.setup .sheet{max-width:none}'));
 });
+
+test('14 Dec 2026: price and what the call gives them sit right under the hero button (owner pick from the old-page comparison)', () => {
+  const hero = between(PAGE, '<section class="hero"', '</section>');
+  const cta = hero.indexOf('id="cv3b-hero-cta"'), note = hero.indexOf('class="cta-note"');
+  assert.ok(cta > 0 && note > cta, 'note comes after the hero button');
+  const text = between(hero, 'class="cta-note"', '</p>').replace(/<[^>]+>/g, '');
+  assert.match(text, /You’ll leave with a call plan and your monthly cost\./);
+  assert.match(text, /\$399 a month for 9 weekday hours \+ \$2\.99 per answered call/);
+  assert.match(text, /Month-to-month · No setup fee/);
+  assert.doesNotMatch(text, /per inbound call|per minute/);
+  // on small phones the hero parts are re-ordered; the note keeps the button's slot so it stays under it
+  assert.match(LCSS, /\.copy \.cta\{order:4\}\n\s*\.copy \.cta-note\{order:4\}/);
+});

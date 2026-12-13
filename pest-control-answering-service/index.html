@@ -378,6 +378,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 @media (max-width:360px){
   .copy .appt{order:5;margin-top:14px}
   .copy .cta{order:4}
+  .copy .cta-note{order:4}
 }
 
 /* Desktop pricing (14 Dec 2026): the navy card spans the width in two columns (price + per call | add-ons + included +
@@ -399,6 +400,12 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 .proof .cv3b-video__frame{box-shadow:none}
 /* 14 Dec 2026: once the setup columns stack (tablets), the call-instruction card fills the width like the office-record card above it. */
 @media (max-width:899px){.setup .sheet{max-width:none}}
+/* 14 Dec 2026 (owner pick from the old-page comparison): price and what the call gives them, under the hero button. */
+.cta-note{margin:14px 0 0;font-size:15px;line-height:1.5;color:#c3cbea}
+.cta-note span{display:block}
+.cta-note b{color:#fff;font-weight:700}
+@media (max-width:899px){.cta-note{margin-top:10px;font-size:14px}}
+.cta-note span.nw{display:inline;white-space:nowrap}
 </style>
 <script src="/pest-control-answering-service/assets/cv3b.js?v=20261214a" defer></script>
 </head>
@@ -422,6 +429,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
       <p class="lede">When you or your office can’t pick up, a real person answers in your company’s name. If the job fits your rules, we book it into a time you’ve approved.</p>
       <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
       <div class="cta"><a class="btn btn--book" id="cv3b-hero-cta" href="#book" data-cv3b-book data-cta="hero">Book a 20-minute call</a><a class="cta-price" href="#pricing">See pricing</a></div>
+      <p class="cta-note"><span>20 minutes. You’ll leave with a call plan and your monthly cost.</span><span><b>$399 a month for 9 weekday hours + $2.99 per answered call</b> · <span class="nw">Month-to-month</span> · <span class="nw">No setup fee</span></span></p>
       <blockquote class="quote-mini"><q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes.</q><cite><b>Omar Abouhussein</b>, Owner, PestMaster of Naperville &amp; Wheaton, IL</cite></blockquote>
     </div>
     <figure class="scene">
