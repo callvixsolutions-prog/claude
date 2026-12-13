@@ -52,10 +52,8 @@
   var booked = !!leadRef && stored('cvx_lp_booked') === leadRef;
   function showBooked() {
     var steps = doc.querySelectorAll('.cv3b-next--progress li');
-    if (steps.length === 3) {
-      steps[1].className = 'is-done'; steps[1].removeAttribute('aria-current');
-      steps[2].className = 'is-current'; steps[2].setAttribute('aria-current', 'step');
-    }
+    // Two steps since 14 Dec 2026 (Your details, Pick a time): once booked, both are done.
+    for (var i = 0; i < steps.length; i++) { steps[i].className = 'is-done'; steps[i].removeAttribute('aria-current'); }
     if (title) title.textContent = first ? 'You\u2019re booked, ' + first + '.' : 'You\u2019re booked.';
     var panel = $('#cv3b-booked'), later = $('.cv3b-schedule__later');
     if (box) box.hidden = true;

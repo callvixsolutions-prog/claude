@@ -88,7 +88,7 @@ test('booking buttons all lead to the form; steps line updated', () => {
   assert.match(JS, /lead\.scrollIntoView\(/);
   assert.match(JS, /else if \(firstField\) \{ autoFocus = true; firstField\.focus\(\{ preventScroll: true \}\); autoFocus = false; \}/);
   const steps = between(PAGE, '<ol class="progress"', '</ol>');
-  assert.deepEqual([...steps.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), ['1 Your details', '2 Pick a time', '3 Talk for 20 minutes']);
+  assert.deepEqual([...steps.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), ['1 Your details', '2 Pick a time'], 'two steps (owner, 14 Dec 2026)');
 });
 
 test('lead form: plain HTML POST to send.php, four required single-line fields, honeypot, consent', () => {
@@ -393,8 +393,8 @@ test('See pricing (D2): a link right after the hero button, to #pricing, where t
   assert.match(PAGE, /<div class="cv3b-sticky" id="cv3b-sticky" hidden>\s*<a class="link" href="#pricing">See pricing<\/a>/);
 });
 
-test('calendar page booked state (31 Oct 2026): says "You’re booked", moves to step 3, and a refresh shows that instead of the calendar; booking still counted once', () => {
-  assert.match(SCHED, /assets\/schedule\.js\?v=20261102a"/, 'schedule.js cache-busted');
+test('calendar page booked state (31 Oct 2026): says "You’re booked", marks both steps done (two steps since 14 Dec 2026), and a refresh shows that instead of the calendar; booking still counted once', () => {
+  assert.match(SCHED, /assets\/schedule\.js\?v=20261214a"/, 'schedule.js cache-busted');
   const panel = between(SCHED, '<div class="cv3b-booked" id="cv3b-booked" hidden>', '</div>');
   assert.match(panel, /Your calendar invite is on its way to your email, with the time and how to join the call\./);
   assert.match(panel, /Need a different time\? Use the reschedule link in that email\./);
@@ -405,7 +405,6 @@ test('calendar page booked state (31 Oct 2026): says "You’re booked", moves to
   assert.match(SJS, /if \(leadRef\) \{ try \{ sessionStorage\.setItem\('cvx_lp_booked', leadRef\); \}/);
   assert.doesNotMatch(SJS, /setItem\('cvx_lp_booked', '1'\)|=== '1'/, 'no plain "booked" flag left');
   assert.match(SJS, /title\.textContent = first \? 'You\\u2019re booked, ' \+ first \+ '\.' : 'You\\u2019re booked\.';/);
-  assert.match(SJS, /steps\[2\]\.className = 'is-current'; steps\[2\]\.setAttribute\('aria-current', 'step'\);/);
   assert.match(SJS, /if \(booked\) showBooked\(\);\s*else \{\s*var s = doc\.createElement\('script'\);/, 'a refresh after booking does not load Calendly again');
   assert.match(SJS, /if \(ready \|\| booked\) return;/, 'no "calendar didn’t load" message once booked');
   // tracking lines unchanged: the UI line sits before the existing dedupe + record
@@ -527,3 +526,16 @@ test('14 Dec 2026: no line under the video; desktop price card in two columns wi
   assert.match(desk, /\.bill__main\{display:grid;grid-template-columns:1fr 1fr/);
   assert.match(desk, /\.bill \.terms\{display:grid;grid-template-columns:1fr 1fr/);
 });
+
+test('14 Dec 2026: two booking steps on the form and the calendar page; booked marks both done', () => {
+  const sched = read(`${DIR}/schedule/index.html`);
+  const SJ = read(`${DIR}/assets/schedule.js`);
+  assert.doesNotMatch(PAGE_RAW + sched, /Talk for 20 minutes/);
+  const li = between(sched, '<ol class="cv3b-next cv3b-next--progress"', '</ol>').match(/<li/g) || [];
+  assert.equal(li.length, 2, 'calendar page shows two steps');
+  assert.match(sched, /class="is-current" aria-current="step"><span class="cv3b-next__n" aria-hidden="true">2<\/span>Pick a time<\/li>/);
+  const fn = between(SJ, 'function showBooked() {', "if (title)");
+  assert.match(fn, /for \(var i = 0; i < steps\.length; i\+\+\) \{ steps\[i\]\.className = 'is-done'; steps\[i\]\.removeAttribute\('aria-current'\); \}/);
+  assert.doesNotMatch(fn, /steps\[2\]/);
+});
+
