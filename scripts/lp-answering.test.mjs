@@ -13,14 +13,16 @@ import vm from 'node:vm';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const DIR = 'pest-control-answering-service';
-// The page's styles are inlined from cv3b.css (speed pass, 2 Nov 2026). PAGE is the markup with that block emptied,
+// The page's styles are inlined from lpd.css (option D2, 13 Dec 2026; speed pass, 2 Nov 2026). PAGE is the markup with that block emptied,
 // so markup checks can't be satisfied by CSS text; PAGE_RAW is the file as served.
 const PAGE_RAW = read(`${DIR}/index.html`);
-const PAGE = PAGE_RAW.replace(/<style id="cv3b-css">[\s\S]*?<\/style>/, '<style id="cv3b-css"></style>');
+const PAGE = PAGE_RAW.replace(/<style id="lpd-css">[\s\S]*?<\/style>/, '<style id="lpd-css"></style>');
 const SCHED = read(`${DIR}/schedule/index.html`);
 const JS = read(`${DIR}/assets/cv3b.js`);
 const SJS = read(`${DIR}/assets/schedule.js`);
 const CSS = read(`${DIR}/assets/cv3b.css`);
+// LCSS: the landing page's own styles (option D2). CSS (cv3b.css) is now only linked by the calendar page.
+const LCSS = read(`${DIR}/assets/lpd.css`);
 const PHP = read(`${DIR}/send.php`);
 const HTACCESS = read('.htaccess');
 const head = (html) => html.slice(0, html.indexOf('</head>'));
@@ -80,36 +82,39 @@ test('calendar guard: no flag = straight back to the landing page with no GTM; a
 });
 
 test('booking buttons all lead to the form; steps line updated', () => {
-  const ctas = [...PAGE.matchAll(/<a class="cv3b-btn[^"]*"(?: id="[^"]+")? href="#book" data-cv3b-book data-cta="([a-z_]+)">([^<]+)</g)].map((m) => [m[1], m[2].trim()]);
-  assert.deepEqual(ctas.map((c) => c[0]), ['header', 'hero', 'after_proof', 'strip', 'pricing', 'sticky_mobile']);
-  for (const [, label] of ctas) assert.match(label, /^Book a (20-minute )?call$/);
-  assert.match(JS, /lead\.scrollIntoView\(/); assert.match(JS, /firstField\.focus\(\{ preventScroll: true \}\)/);
-  const steps = between(PAGE, '<ol class="cv3b-next"', '</ol>');
-  assert.deepEqual(text(steps).split(/\s(?=\d )/), ['1 Your details', '2 Pick a time', '3 Talk for 20 minutes']);
+  const ctas = [...PAGE.matchAll(/<a class="btn btn--book"(?: id="[^"]+")? href="#book" data-cv3b-book data-cta="([a-z_]+)">([^<]+)</g)].map((m) => [m[1], m[2].trim()]);
+  assert.deepEqual(ctas.map((c) => c[0]), ['header', 'hero', 'after_proof', 'pricing', 'sticky_mobile']);
+  for (const [, label] of ctas) assert.equal(label, 'Book a 20-minute call');
+  assert.match(JS, /lead\.scrollIntoView\(/);
+  assert.match(JS, /else if \(firstField\) \{ autoFocus = true; firstField\.focus\(\{ preventScroll: true \}\); autoFocus = false; \}/);
+  const steps = between(PAGE, '<ol class="progress"', '</ol>');
+  assert.deepEqual([...steps.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1]), ['1 Your details', '2 Pick a time', '3 Talk for 20 minutes']);
 });
 
 test('lead form: plain HTML POST to send.php, four required single-line fields, honeypot, consent', () => {
-  const card = between(PAGE, '<div class="cv3b-scheduler cv3b-lead" id="cv3b-lead">', '</form>');
-  assert.match(card, /<h3 class="cv3b-scheduler__title" id="cv3b-lead-title" tabindex="-1">Book your 20-minute call<\/h3>/);
+  const card = between(PAGE, '<div class="panel cv3b-lead" id="cv3b-lead">', '</form>');
+  assert.match(card, /<h3 id="cv3b-lead-title" tabindex="-1">Your details<\/h3>/);
   assert.match(card, /<form class="cv3b-form" id="cv3b-form" action="\/pest-control-answering-service\/send\.php" method="POST"/);
   assert.doesNotMatch(card, /<form[^>]*novalidate/i, 'without JavaScript the browser still checks required fields');
   assert.doesNotMatch(card, /<select|<textarea/);
   const fields = [...card.matchAll(/<label class="cv3b-label" for="cv3b-(\w+)">([^<]+)<\/label>[\s\S]*?<input class="cv3b-input" id="cv3b-\1" name="(\w+)" ([^>]*)>/g)]
     .map((m) => ({ label: m[2], name: m[3], attrs: m[4] }));
-  assert.deepEqual(fields.map((f) => [f.label, f.name]), [['Your name', 'name'], ['Business name', 'business'], ['Mobile number', 'phone'], ['Email', 'email']]);
+  assert.deepEqual(fields.map((f) => [f.label, f.name]), [['Your name', 'name'], ['Pest control company', 'business'], ['Best phone number', 'phone'], ['Email for the invitation', 'email']]);
   const want = { name: 'type="text" autocomplete="name"', business: 'type="text" autocomplete="organization"', phone: 'type="tel" autocomplete="tel" inputmode="tel"', email: 'type="email" autocomplete="email"' };
   for (const f of fields) { assert.ok(f.attrs.startsWith(want[f.name]), f.name); assert.match(f.attrs, / required /, f.name + ' required'); }
   assert.match(card, /<div class="cv3b-hp" aria-hidden="true"><label for="cv3b-website">[^<]+<\/label><input id="cv3b-website" name="website" type="text" tabindex="-1" autocomplete="off"><\/div>/);
   for (const k of ['page_url', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid']) assert.ok(card.includes(`<input type="hidden" name="${k}" value="">`), k);
-  assert.match(card, /<button class="cv3b-btn cv3b-btn--block" id="cv3b-submit" type="submit">Continue to pick a time<\/button>/);
+  assert.match(card, /<button class="btn btn--book" id="cv3b-submit" type="submit">Continue to pick a time<\/button>/);
   assert.equal(text(between(card, '<p class="cv3b-consent">', '</p>')), 'By continuing, you agree we can call or text you about this request. See our Privacy Policy .');
-  assert.match(card, /See our <a class="cv3b-link" href="\/privacy-policy">Privacy Policy<\/a>\./);
-  assert.match(CSS, /\.cv3b-hp \{ position: absolute !important; left: -10000px;/);
-  assert.match(CSS, /\.cv3b-receipt__tag \{ white-space: nowrap;/);
+  assert.match(card, /See our <a href="\/privacy-policy">Privacy Policy<\/a>\./);
+  assert.match(LCSS, /\.cv3b-hp\{position:absolute!important;left:-10000px;/);
+  assert.match(JS, /'Please enter your pest control company\.'/);
+  assert.match(JS, /'Please enter a 10-digit U\.S\. phone number, like \(555\) 123-4567\.'/);
 });
 
 test('footers link the real Privacy and Terms pages', () => {
-  for (const html of [PAGE, SCHED]) assert.match(between(html, '<ul class="cv3b-footer__links"', '</ul>'), /<a href="\/privacy-policy">Privacy<\/a><\/li>\s*<li><a href="\/terms">Terms<\/a>/);
+  assert.match(between(PAGE, '<footer>', '</footer>'), /<a href="\/privacy-policy">Privacy<\/a> · <a href="\/terms">Terms<\/a>/);
+  assert.match(between(SCHED, '<ul class="cv3b-footer__links"', '</ul>'), /<a href="\/privacy-policy">Privacy<\/a><\/li>\s*<li><a href="\/terms">Terms<\/a>/);
   assert.ok(existsSync(join(ROOT, 'privacy-policy.html')) && existsSync(join(ROOT, 'terms.html')));
 });
 
@@ -182,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261112a"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261213b"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -204,7 +209,7 @@ test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallb
   assert.match(JS, /showEndPanel\(function \(\) \{ try \{ p\.seekTo\(0\); p\.playVideo\(\); \}/, 'YouTube ENDED shows the booking panel');
   assert.match(JS, /data-cta="video_end"/);
   assert.match(JS, /showEndPanel\(function \(\) \{ v\.currentTime = 0; v\.play\(\); \}\)/, 'backup MP4 ended shows the booking panel too');
-  assert.match(CSS, /\.cv3b-video__frame iframe \{ position: absolute; inset: 0;/);
+  assert.match(LCSS, /\.cv3b-video__frame iframe\{position:absolute;inset:0;/);
   assert.match(JS, /onError: function \(\) \{ if \(frame\.contains\(holder\) \|\| frame\.querySelector\('iframe'\)\) showSelfHosted\(false\); \}/, 'a YouTube error (processing, removed) shows the MP4 instead');
 });
 
@@ -228,8 +233,8 @@ test('video: Page B files in this folder, nothing loads before play, 9:16 cuts n
   for (const f of ['callvix-lp-video.mp4', 'callvix-lp-video.webm', 'callvix-lp-video.vtt', 'callvix-lp-poster.jpg', 'callvix-lp-poster.webp']) assert.ok(existsSync(join(ROOT, DIR, 'assets/video', f)), f);
   assert.match(JS, /var VID = '\/pest-control-answering-service\/assets\/video\/callvix-lp-video';/);
   assert.match(JS, /v\.preload = 'none'/);
-  assert.doesNotMatch(PAGE + JS + CSS, /9x16/);
-  assert.match(text(between(PAGE, '<dl class="cv3b-terms">', '</dl>')), /Not billed Spam, robocalls and wrong numbers aren’t billed\./);
+  assert.doesNotMatch(PAGE + JS + LCSS, /9x16/);
+  assert.match(text(between(PAGE, '<p class="never">', '</p>')), /^Never billed: spam and robocalls, wrong numbers, missed calls,/);
 });
 
 /* The retired landing pages: archived (git tag) and 301'd to the live page with the query string kept. */
@@ -254,18 +259,18 @@ test('retired landing pages: gone from the site, 301 to the live page in one hop
   assert.ok(at('^pest-control-call-demo(') < at('# 5. Remove trailing slash'), 'before the trailing-slash rule');
 });
 
-test('trim (28 Oct 2026): Omar quote under the hero button, video right after "Why it matters", bottom bar never doubles a visible button', () => {
-  const hero = between(PAGE, '<div class="cv3b-hero__cta">', '<figure class="cv3b-hero__visual">');
-  assert.match(hero, /<figure class="cv3b-hero__quote">\s*<blockquote>“Their team answers our calls professionally, follows our booking rules… Setup was straightforward\.”<\/blockquote>/);
-  assert.match(hero, /<strong>Omar Abouhussein<\/strong>, Owner, PestMaster of Naperville &amp; Wheaton, IL/);
-  assert.ok(PAGE.includes('enters customer details and appointments accurately in FieldRoutes'), 'the full testimonial stays, word for word');
-  const watch = between(PAGE, 'id="watch"', '</section>');
-  assert.match(watch, /<div class="cv3b-wrap" id="cv3b-video-slot"><\/div>/, 'video has its own section');
-  assert.ok(PAGE.indexOf('id="problem"') < PAGE.indexOf('id="watch"') && PAGE.indexOf('id="watch"') < PAGE.indexOf('id="proof"'), 'order: Why it matters, video, testimonial');
-  assert.match(PAGE, /<h2 class="cv3b-h2" id="cv3b-video-title">See how that call gets answered and booked<\/h2>/);
+test('D2 opening (13 Dec 2026): eyebrow, headline, sentence, booking row, Book + See pricing; Omar quote on desktop only; bottom bar never doubles a visible button', () => {
+  const copy = between(PAGE, '<div class="copy">', '<figure class="scene">');
+  assert.deepEqual([...copy.matchAll(/class="(eyebrow|lede|appt|cta|quote-mini)"|<h1 /g)].map((m) => m[1] || 'h1'), ['eyebrow', 'h1', 'lede', 'appt', 'cta', 'quote-mini']);
+  assert.match(copy, /<h1 id="cv3b-hero-title">Stay on the job\. <span>We’ll take the call\.<\/span><\/h1>/);
+  assert.match(copy, /<p class="lede">When you or your office can’t pick up, a real person answers in your company’s name and books jobs that fit your rules into times you’ve approved\.<\/p>/);
+  assert.equal(text(between(copy, '<div class="appt"', '</div>')).replace(/^[^>]*>\s*/, ''), 'New booking Tue 9–11 am General pest visit · Dana R., ants in the kitchen');
+  assert.match(copy, /<q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes\.<\/q><cite><b>Omar Abouhussein<\/b>, Owner, PestMaster of Naperville &amp; Wheaton, IL<\/cite>/);
+  assert.match(LCSS, /@media \(max-width:899px\)\{[^}]*\.scene \.appt\{display:none\}\s*\.quote-mini\{display:none\}/, 'no hero quote on phones');
+  assert.ok(PAGE.includes('Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes. Setup was straightforward, and they’ve been easy to work with.'), 'the full testimonial stays, word for word');
+  assert.doesNotMatch(PAGE, /Oak Valley Pest Control’s calendar|class="cal /, 'the calendar card is gone');
   assert.match(JS, /slot\.appendChild\(vtpl\.content\.cloneNode\(true\)\);/);
-  assert.doesNotMatch(PAGE, /cv3b-handoff|cv3b-problem__more/, 'repeated blocks removed');
-  assert.match(PAGE, /approved availability\. Booking is part of the base service\./);
+  assert.match(between(PAGE, 'id="proof"', '</section>'), /<div id="cv3b-video-slot"><\/div>/);
   assert.match(JS, /!typing && otherCtaVisible === 0;/, 'bottom bar hides while another booking button is visible');
 });
 
@@ -284,20 +289,16 @@ test('billing: wrong numbers are not billed on the landing page, the pricing pag
 });
 
 /* Owner-approved version C (29 Oct 2026): "Why it matters" sets up the call, the video answers it. */
-test('why it matters (version C): heading beside the 78%, three moments, the "With Callvix Solutions…" line pointing to the video', () => {
-  const why = between(PAGE, 'id="problem"', '</section>');
-  const top = between(why, '<div class="cv3b-why__top">', '<ol class="cv3b-why__moments"');
-  assert.match(text(top), /^Why it matters When your team is busy, new callers still need an answer\. You work hard to bring inquiries to your business\. When a caller cannot get help, that opportunity may go elsewhere\. 78% of surveyed U\.S\. consumers said an unanswered call had led them to take their business elsewhere\. Source: CallRail, 2025 survey of 1,000 U\.S\. consumers\.$/);
-  const moments = between(why, '<ol class="cv3b-why__moments"', '</ol>');
-  assert.deepEqual([...moments.matchAll(/<li class="cv3b-why__moment">[\s\S]*?<\/li>/g)].map((m) => text(m[0])),
-    ['Your technicians are on a job.', 'Your office is already helping another caller.', 'A new prospect reaches voicemail or waits for a callback.']);
-  assert.match(why, /<p class="cv3b-why__turn"><span>With Callvix Solutions, that caller gets a real person and a booked appointment\.<\/span><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"\/><\/svg><\/p>\s*<\/div>\s*$/, 'the arrow closes the section');
-  const head = between(PAGE, '<div class="cv3b-head cv3b-head--center cv3b-watch__head">', '<div class="cv3b-video__frame"');
-  assert.equal(text(head), 'See it in action See how that call gets answered and booked A one-minute example: Callvix Solutions answers using your approved information and helps the caller take the next step, alongside the team you already have.');
-  assert.doesNotMatch(PAGE, /class="[^"]*\bcv3b-(problem|flow|moment|stat)/, 'old section markup gone');
-  assert.doesNotMatch(CSS, /\.cv3b-(problem|flow|moment|stat)/, 'old section styles gone');
-  assert.match(CSS, /\.cv3b-why__moments \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-  assert.equal(PAGE_RAW.match(/<style id="cv3b-css">\n([\s\S]*?)\n<\/style>/)[1], CSS.replace(/\n$/, ''), 'page carries cv3b.css inline (run node scripts/lp-inline-css.mjs)');
+test('one call (D2): 78% without a source, three steps, the no-slot line, "What your office receives" with the CRM wording', () => {
+  const ex = between(PAGE, 'id="example"', '</section>');
+  assert.equal(text(between(ex, '<p class="ex-stat">', '</p>')), '78% of surveyed U.S. consumers said an unanswered call had led them to take their business elsewhere.');
+  assert.doesNotMatch(PAGE_RAW, /CallRail|Source:/, 'owner decision 13 Dec 2026: the study is not named');
+  assert.deepEqual([...ex.matchAll(/<li><h3>([^<]+)<\/h3>/g)].map((m) => m[1]), ['Dana calls about ants in her kitchen', 'We check it against your rules', 'We book a time you’ve approved']);
+  assert.match(ex, /If no approved slot is open, we send your office a callback request instead\./);
+  assert.match(ex, /<p class="sec-label cal-label">What your office receives<\/p>/);
+  assert.equal(text(between(ex, '<p class="record__foot">', '</p>')), 'Sent to your office by text or email, or right in your CRM.');
+  assert.doesNotMatch(PAGE, /id="why"|class="stat"|why__list/, 'the "Why it matters" section is gone');
+  assert.equal(PAGE_RAW.match(/<style id="lpd-css">\n([\s\S]*?)\n<\/style>/)[1], LCSS.replace(/\n$/, ''), 'page carries lpd.css inline (run node scripts/lp-inline-css.mjs)');
   assert.match(SCHED, /assets\/cv3b\.css\?v=20261112a"/, 'schedule page links the stylesheet');
 });
 
@@ -326,20 +327,17 @@ test('privacy policy: backup copy of contact-form and landing-page requests on t
 });
 
 /* Clarity pass (preview 29 Oct 2026): next step inside the form card, 78% source, booking vs CRM entry, video = example. */
-test('clarity pass: form says what happens next, 78% has its source, booking vs CRM is stated in pricing and the FAQ', () => {
-  const card = between(PAGE, '<div class="cv3b-scheduler cv3b-lead" id="cv3b-lead">', '<div class="cv3b-field">');
-  assert.match(card, /<h3 class="cv3b-scheduler__title" id="cv3b-lead-title" tabindex="-1">Book your 20-minute call<\/h3>\s*<p class="cv3b-scheduler__intro" id="cv3b-lead-intro">Enter your details, then choose a time for your 20-minute call\.<\/p>\s*<!--/);
+test('clarity pass: form says what happens next, booking vs CRM is stated in pricing and the FAQ, nothing says "notice"', () => {
+  const card = between(PAGE, '<div class="panel cv3b-lead" id="cv3b-lead">', '<div class="cv3b-field">');
+  assert.match(card, /<h3 id="cv3b-lead-title" tabindex="-1">Your details<\/h3>\s*<p class="intro" id="cv3b-lead-intro">Enter your details, then choose a time for your 20-minute call\.<\/p>/);
   assert.match(card, /aria-labelledby="cv3b-lead-title" aria-describedby="cv3b-lead-intro">/);
-  const stat = between(PAGE, '<p class="cv3b-why__stat">', '</p>');
-  assert.match(stat, /<span class="cv3b-why__stat-source">Source: CallRail, 2025 survey of 1,000 U\.S\. consumers\.<\/span>$/);
-  assert.doesNotMatch(stat, /<a /, 'plain text, no link off the page');
-  const terms = text(between(PAGE, '<dl class="cv3b-terms">', '</dl>'));
-  assert.match(terms, /^Booking Included in the base plan: booking details reach your office by text or email\. Direct CRM entry \(\+\$99\/month\) is for when you want a person to enter them in your system for you\. Not billed /);
-  const faq = text(between(PAGE, 'Can you work with our scheduling or CRM system?', '</details>'));
-  assert.match(faq, /^Can you work with our scheduling or CRM system\? Yes\. Booking is included in every plan, and booking details reach your office by text or email\. Want them in your system too\? Direct CRM entry \(\$99\/month\) has a person enter/);
-  assert.match(faq, /It’s done by hand, not through an integration or automatic sync/, 'no integration claim');
-  assert.doesNotMatch(PAGE, /Here&rsquo;s that call, answered by a real person|illustrative/i, 'the video is called an example, never a real call or "illustrative"');
-  assert.match(CSS, /\.cv3b-terms > div:first-child \{ grid-column: 1 \/ -1; \}/);
+  const price = text(between(PAGE, 'id="pricing"', '</section>'));
+  assert.match(price, /Included: booking into times you’ve approved, details to your office by text or email, and a monthly report on your calls\./);
+  assert.match(price, /\+\$99 CRM entry: call outcomes and customer details entered by hand in your CRM/);
+  const faq = text(between(PAGE, 'Do we need the CRM add-on to book visits?', '</details>'));
+  assert.match(faq, /^Do we need the CRM add-on to book visits\? No\. Booking is included, and booking details reach your office by text or email\. With CRM entry \(\$99 a month\), a person enters customer details, notes and bookings in your system by hand, using access you grant and can remove at any time\.$/);
+  assert.doesNotMatch(text(PAGE), /notice|30 days|thirty days/i, 'owner decision 13 Dec 2026: no notice period on the landing page');
+  assert.doesNotMatch(PAGE, /illustrat|integrates with|syncs? to|connects directly|partner/i, 'claims policy');
 });
 
 /* Feedback pass (29 Oct 2026): "Still sending" after 4 s of silence; no keyboard pop-up on phones after a CTA tap. */
@@ -349,7 +347,7 @@ test('feedback pass: slow answers show "Still sending" after 4 s; touch devices 
   assert.match(sending, /var slowTimer = window\.setTimeout\(slow, SLOW_MS\);/);
   assert.match(sending, /sendLead\(p, slow\)\.then\(function \(outcome\) \{\s*window\.clearTimeout\(slowTimer\);/, 'the timer is cleared on every outcome');
   assert.match(JS, /var touchOnly = !!\(window\.matchMedia && window\.matchMedia\('\(hover: none\) and \(pointer: coarse\)'\)\.matches\);/);
-  assert.match(JS, /if \(touchOnly && leadTitle\) leadTitle\.focus\(\{ preventScroll: true \}\);\s*else if \(firstField\) firstField\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(JS, /if \(touchOnly && leadTitle\) leadTitle\.focus\(\{ preventScroll: true \}\);\s*else if \(firstField\) \{ autoFocus = true; firstField\.focus\(\{ preventScroll: true \}\); autoFocus = false; \}/);
 });
 
 /* OpenAI (ChatGPT Ads) Measurement Pixel disclosure (29 Oct 2026). The pixel itself lives in GTM, never in the page source. */
@@ -384,13 +382,15 @@ test('type and spacing fine-tune (31 Oct 2026): rules sit after the clarity pass
   assert.doesNotMatch(tune, /\.cv3b-track__label \{ font-size: 13px/, '13px step labels wrapped and were dropped');
 });
 
-test('phone pricing link (31 Oct 2026): "View pricing" sits right under the hero CTA line, points at #pricing, shown only below 768px', () => {
-  const cta = between(PAGE, '<div class="cv3b-hero__cta">', '<figure class="cv3b-hero__quote">');
-  assert.match(cta, /id="cv3b-hero-cta"[\s\S]*<p class="cv3b-hero__micro">[^<]*<\/p>\s*<a class="cv3b-hero__pricing" href="#pricing">View pricing<svg/, 'after the booking CTA and its line, so the CTA does not move');
-  assert.equal((PAGE.match(/class="cv3b-hero__pricing"/g) || []).length, 1);
-  assert.ok(PAGE.includes('<section class="cv3b-section cv3b-section--navy" id="pricing"') || /<section[^>]*id="pricing"/.test(PAGE), '#pricing target exists');
-  const block = CSS.slice(CSS.indexOf('/* ---------------- phone pricing link'));
-  assert.match(block, /\.cv3b-hero__pricing \{ display: none; \}\s*@media \(max-width: 767px\) \{\s*\[data-callvix-v3b\] \.cv3b-hero__pricing \{ display: inline-flex;[^}]*min-height: 44px;/);
+test('See pricing (D2): a link right after the hero button, to #pricing, where the add-ons sit inside the price card', () => {
+  const cta = between(PAGE, '<div class="cta">', '</div>');
+  assert.match(cta, /id="cv3b-hero-cta"[^>]*>Book a 20-minute call<\/a><a class="cta-price" href="#pricing">See pricing<\/a>$/);
+  assert.equal((PAGE.match(/class="cta-price"/g) || []).length, 1);
+  const main = between(PAGE, '<div class="bill__main">', '<p class="never">');
+  assert.ok(main.indexOf('$399') < main.indexOf('$2.99') && main.indexOf('$2.99') < main.indexOf('<div class="addons addons--in">'), '$399, per-call prices, then add-ons, in one card');
+  assert.deepEqual([...main.matchAll(/<tr><td>([^<]+)<\/td>/g)].map((m) => m[1]), ['+$199', '+$149', '+$99']);
+  assert.match(text(main), /\$2\.99 per billable inbound call we answer/);
+  assert.match(PAGE, /<div class="cv3b-sticky" id="cv3b-sticky" hidden>\s*<a class="link" href="#pricing">See pricing<\/a>/);
 });
 
 test('calendar page booked state (31 Oct 2026): says "You’re booked", moves to step 3, and a refresh shows that instead of the calendar; booking still counted once', () => {
@@ -413,62 +413,47 @@ test('calendar page booked state (31 Oct 2026): says "You’re booked", moves to
   assert.equal((SJS.match(/record\('callvix_meeting_booked'/g) || []).length, 1);
 });
 
-test('speed pass (2 Nov 2026): no stylesheet request on the page, no hero photo on phones, lighter poster and logo', () => {
+test('speed pass (2 Nov 2026, kept for D2): no stylesheet request on the page, light photo sizes, lighter poster and logo', () => {
   const A = '/pest-control-answering-service/assets/';
-  // 2. styles inline: exactly one copy, identical to cv3b.css, and no render-blocking stylesheet left
-  assert.equal((PAGE_RAW.match(/<style id="cv3b-css">/g) || []).length, 1);
-  assert.equal(PAGE_RAW.match(/<style id="cv3b-css">\n([\s\S]*?)\n<\/style>/)[1], CSS.replace(/\n$/, ''), 'inline block equals cv3b.css');
-  assert.doesNotMatch(head(PAGE), /<link[^>]+rel="stylesheet"/, 'no stylesheet link on the landing page');
-  assert.ok(head(PAGE).indexOf('<style id="cv3b-css">') > head(PAGE).indexOf('rel="preload" href="/pest-control-answering-service/assets/inter-latin.woff2"'), 'font preload still comes first');
-  assert.ok(head(PAGE).indexOf('googletagmanager.com/gtm.js') < head(PAGE).indexOf('<style id="cv3b-css">'), 'GTM snippet still first in <head>');
-  // 1. hero photo: phones (photo hidden at 767px and below) fetch a 1x1 data GIF; others get WebP, JPG fallback, high priority
-  assert.match(PAGE, new RegExp('<span class="cv3b-hero__photo"><picture><source media="\\(max-width: 767px\\)" srcset="data:image/gif;base64,[A-Za-z0-9+/=]+"><source type="image/webp" srcset="' + A + 'cv3b-hero-phone-call\\.webp"><img class="cv3b-hero__img" src="' + A + 'cv3b-hero-phone-call\\.jpg" width="864" height="1080" alt="A smiling man in glasses talks on a desk phone in an office\\." fetchpriority="high"></picture></span>'));
-  assert.match(CSS, /@media \(max-width: 767px\) \{[^@]*\.cv3b-hero__photo \{ display: none; \}/, 'the 767px breakpoint matches where the photo is hidden');
-  // 3. poster sizes; 4. logo
+  assert.equal((PAGE_RAW.match(/^<style id="lpd-css">$/gm) || []).length, 1, 'one inline block (lpd.css names it in a comment)');
+  assert.equal(PAGE_RAW.match(/<style id="lpd-css">\n([\s\S]*?)\n<\/style>/)[1], LCSS.replace(/\n$/, ''), 'inline block equals lpd.css');
+  assert.doesNotMatch(head(PAGE), /<link[^>]+rel="stylesheet"|inter-latin\.woff2/, 'no stylesheet link and no web font on the landing page');
+  assert.ok(head(PAGE).indexOf('googletagmanager.com/gtm.js') < head(PAGE).indexOf('<style id="lpd-css">'), 'GTM snippet still first in <head>');
+  assert.match(PAGE, new RegExp('srcset="' + A + 'cv3b-tech-480\\.webp 480w, ' + A + 'cv3b-tech-640\\.webp 640w" sizes="\\(max-width: 899px\\) calc\\(100vw - 40px\\), 540px" width="640" height="427" decoding="async"'));
   assert.match(PAGE, new RegExp('srcset="' + A + 'video/callvix-lp-poster-720\\.webp 720w, ' + A + 'video/callvix-lp-poster-960\\.webp 960w, ' + A + 'video/callvix-lp-poster\\.webp 1280w" sizes="\\(max-width: 920px\\) 100vw, 880px"'));
-  assert.equal((PAGE.match(/cv3b-pestmaster-mark\.webp"/g) || []).length, 2);
-  assert.doesNotMatch(PAGE, /cv3b-pestmaster-mark\.png/);
-  for (const f of ['cv3b-hero-phone-call.webp', 'cv3b-hero-phone-call.jpg', 'cv3b-pestmaster-mark.webp', 'video/callvix-lp-poster-720.webp', 'video/callvix-lp-poster-960.webp'])
+  assert.equal((PAGE.match(/cv3b-pestmaster-mark\.webp"/g) || []).length, 1);
+  for (const f of ['cv3b-tech-480.webp', 'cv3b-tech-640.webp', 'cv3b-pestmaster-mark.webp', 'cv3b-logo-white.webp', 'video/callvix-lp-poster-720.webp', 'video/callvix-lp-poster-960.webp'])
     assert.ok(existsSync(join(ROOT, DIR, 'assets', f)), f);
 });
 
 /* Closing copy (owner-approved 5 Nov 2026): changes 1-6 from the before/after review, plus the logo going back to the top. */
-test('closing copy (5 Nov 2026): booking close, hero line, strip, bridge line, and the logo returns to the top', () => {
+test('closing (D2): booking heading, agenda, qualifier, reassurance line, and the logo returns to the top', () => {
   const book = between(PAGE, 'id="book"', '</section>');
-  assert.match(book, /<h2 class="cv3b-h2" id="cv3b-book-title" tabindex="-1">Stop sending new callers to voicemail\.<\/h2>/);
-  assert.match(book, /<p class="cv3b-lede">In 20 minutes you’ll leave with a call plan and your monthly cost at your volume, whether you sign up or not\. We’ll:<\/p>/);
+  assert.match(book, /<h2 class="sec-title" id="cv3b-book-title" tabindex="-1">Stop sending new callers to voicemail\.<\/h2>/);
+  assert.match(book, /<p class="sec-lede">In 20 minutes we’ll walk through one of your real calls under your rules, settle your coverage window, and go over the fees that would apply to you\.<\/p>/);
+  assert.match(book, /<p class="book-qual">For U\.S\. pest control business owners and office teams\. This is a service conversation, not a pest-treatment appointment\.<\/p>/);
   assert.match(book, /id="cv3b-submit" type="submit">Continue to pick a time<\/button><\/p>\s*<p class="cv3b-reassure">No obligation · Month-to-month · No setup fee · Nothing goes live until you approve it\.<\/p>\s*<p class="cv3b-consent">/, 'reassurance sits between the button and the privacy line');
-  assert.match(CSS, /\.cv3b-reassure \{ font-size: 15px; line-height: 1\.5; font-weight: 600; color: var\(--cv3b-ink\); \}/);
-  assert.match(PAGE, /<p class="cv3b-hero__micro">20 minutes\. You’ll get a call plan and your estimated monthly cost\.<\/p>/);
-  assert.match(PAGE, /<p class="cv3b-strip__text">Don’t let the next caller reach voicemail\.<\/p>/);
-  assert.match(CSS, /\.cv3b-why__turn \{[^}]*font-size: 17px;[^}]*text-align: center;[^}]*\}/);
-  assert.doesNotMatch(CSS.match(/\.cv3b-why__turn \{[^}]*\}/)[0], /uppercase/, 'the longer line is in sentence case, not capitals');
-  for (const old of ['Let’s talk about how we can help.', 'In 20 minutes, we’ll:', 'Walk through your call flow, coverage needs and estimated cost.', 'Ready to talk through your call flow?']) assert.ok(!PAGE.includes(old), 'old copy gone: ' + old);
-  // Logo: #top is the page itself, not the sticky header (a sticky header is always on screen, so jumping to it did nothing)
+  for (const old of ['you’ll leave with a call plan and your monthly cost', 'Which calls to send us: overflow or every call', 'Your monthly cost, from the prices above']) assert.ok(!PAGE.includes(old), 'old copy gone: ' + old);
   assert.match(PAGE_RAW, /<body id="top">/);
-  assert.match(PAGE, /<header class="cv3b-header">/);
   assert.equal((PAGE_RAW.match(/id="top"/g) || []).length, 1);
-  assert.match(PAGE, /<a class="cv3b-header__logo" href="#top">/);
-  // Change 7 (pricing value line) was not approved
-  assert.ok(!PAGE.includes('the numbers work'), 'pricing value line not added');
+  assert.match(PAGE, /<a class="logo" href="#top">/);
+  assert.match(PAGE, /<nav aria-label="Page sections"><a class="nav-link" href="#example">One call<\/a><a class="nav-link" href="#setup">Your rules<\/a><a class="nav-link" href="#pricing">Pricing<\/a>/);
+  assert.match(between(PAGE, '<footer>', '</footer>'), /Software names are trademarks of their respective owners; Callvix Solutions is not affiliated with them\./);
 });
 
 /* FAQ and small fixes (owner-approved 8 Nov 2026, after the Clarity review): smoother answers with the same facts,
    the hero label and pest list as plain text (visitors tapped them like buttons), and a working Microsoft privacy link. */
-test('FAQ (8 Nov 2026): eight smoother answers, same facts and claims rules', () => {
-  const qs = [...between(PAGE, '<div class="cv3b-faq">', '</section>').matchAll(/<summary class="cv3b-q__summary">([^<]+)<span[\s\S]*?<p class="cv3b-q__body">([^<]+)<\/p>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(qs, [
-    ['Are the people answering real?', 'Yes, every call is answered by a real person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.'],
-    ['Can you answer only when our team is busy?', 'Yes. Your office can answer first, and any call it can’t pick up rolls over to us. Or you can send us every call. We’ll set it up around your phone system and the coverage you choose.'],
-    ['What if I need evening or weekend coverage?', 'We can cover that. The base plan covers nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone. Add evenings for $199/month or weekends for $149/month, and we’ll agree the exact hours with you before you start.'],
-    ['Can we keep our existing phone number?', 'Yes, your number stays yours. You forward it to us, and you can stop forwarding at any time.'],
-    ['How do you follow our services, prices and booking rules?', 'Before we answer a single call, we learn your services, the prices you’re happy for us to quote, your service area, booking rules and who to contact for urgent calls. You review and approve the call instructions, and nothing goes live until you do.'],
-    ['Can you work with our scheduling or CRM system?', 'Yes. Booking is included in every plan, and booking details reach your office by text or email. Want them in your system too? Direct CRM entry ($99/month) has a person enter customer details, notes and bookings for you, using access you grant and can remove anytime. It’s done by hand, not through an integration or automatic sync, and we agree the steps with you first.'],
-    ['How are urgent or unusual calls handled?', 'We follow the escalation steps you set and reach the person you name. Questions about pest identification, treatment or safety always go to your team, so callers get the right answer from the people who know.'],
-    ['What do we need to provide before starting?', 'Just the basics: your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. CRM access is only needed if you add direct CRM entry. We’ll walk you through it during setup.'],
-  ]);
-  const faqText = qs.flat().join(' ');
-  assert.doesNotMatch(faqText, /integrates with|syncs to|connects directly|partner|24\/7|per minute|illustrat|\bAI\b|automated (assistant|system)/i, 'claims policy');
+test('FAQ (D2, 13 Dec 2026): four answers, full card terms without a notice period, same claims rules', () => {
+  const faq = between(PAGE, 'id="faq"', '</section>');
+  const qs = [...faq.matchAll(/<details><summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], text(m[2])]);
+  assert.deepEqual(qs.map((q) => q[0]), ['Are the people answering real?', 'Do we need the CRM add-on to book visits?', 'How do billing and cancelling work?', 'What do you need from us to start?']);
+  const bill = qs[2][1];
+  for (const part of ['Your first month’s fee is due when you sign', 'on the same day each month, you pay the coming month’s fee plus the previous month’s call charges',
+    'Before your start date, cancelling takes effect at once.', 'refunded in full if onboarding hasn’t begun', 'If we cancel or can’t provide the service before your start date, you get a full refund.',
+    'After your start date, either of us can cancel by email.', 'the last charge is pro-rated by the day', 'one final charge covers any calls not yet billed',
+    'If it isn’t paid within 7 days, we may pause the service until it is'])
+    assert.ok(bill.includes(part) || bill.includes(part.charAt(0).toUpperCase() + part.slice(1)), part);
+  assert.doesNotMatch(qs.flat().join(' '), /notice|integrates with|syncs to|connects directly|partner|24\/7|per minute|illustrat|\bAI\b|automated (assistant|system)/i, 'claims policy');
 });
 
 test('plain hero label and pest list (8 Nov 2026), and the Microsoft privacy link', () => {
@@ -485,14 +470,11 @@ test('plain hero label and pest list (8 Nov 2026), and the Microsoft privacy lin
 /* Interaction fixes (owner-approved 12 Nov 2026, after the Clarity recordings): the header unpins on short screens
    (a phone held sideways), an email typo hint, and form errors announced to screen readers. */
 test('interaction fixes (12 Nov 2026): short-screen header, email typo hint, announced errors', async () => {
-  const short = CSS.match(/@media \(max-height: 500px\) \{([\s\S]*?)\n\}/);
-  assert.ok(short, 'short-screen block');
-  assert.match(short[1], /\.cv3b-header \{ position: static; \}/);
-  assert.match(short[1], /\.cv3b-lead \{ scroll-margin-top: 12px; \}/);
-  const card = between(PAGE, '<div class="cv3b-scheduler cv3b-lead" id="cv3b-lead">', '</form>');
+  assert.doesNotMatch(LCSS, /\.top\{[^}]*position:\s*(sticky|fixed)/, 'D2 header scrolls away, so it never covers a sideways phone');
+  const card = between(PAGE, '<div class="panel cv3b-lead" id="cv3b-lead">', '</form>');
   assert.match(card, /<input class="cv3b-input" id="cv3b-email" [^>]*aria-describedby="cv3b-email-error cv3b-email-hint">\s*<p class="cv3b-field__hint" id="cv3b-email-hint" hidden><\/p>/);
   assert.match(card, /<p class="cv3b-visually-hidden" id="cv3b-field-live" aria-live="polite"><\/p>/);
-  assert.match(CSS, /\.cv3b-field__hint-use \{[^}]*min-height: 44px;/, 'the suggestion is a 44px tap target');
+  assert.match(LCSS, /\.cv3b-field__hint-use\{[^}]*min-height:44px;/, 'the suggestion is a 44px tap target');
   // the suggestion rule, run from the real file
   const src = read(`${DIR}/assets/cv3b.js`);
   const body = src.slice(src.indexOf('var COMMON'), src.indexOf('var emailInput'));
@@ -504,4 +486,32 @@ test('interaction fixes (12 Nov 2026): short-screen header, email typo hint, ann
   // errors: announced when a field is left, never twice on "Continue"
   assert.match(src, /if \(!check\(name\) && !wasWrong\) announce\(CHECKS\[name\]\(input\.value\.trim\(\)\)\);/);
   assert.doesNotMatch(between(src, "form.addEventListener('submit'", "sendLead(p, slow)"), /announce\(/, 'submit relies on focus + aria-describedby');
+});
+
+/* Form measurement (13 Dec 2026, owner: "do it in the best way you see"): details_started counts only the visitor's own
+   click, tap or tab into the form, never the focus a booking button puts there; details_edited is the first real value. */
+test('form measurement (13 Dec 2026): details_started ignores button focus, details_edited on the first real value', () => {
+  assert.match(JS, /var autoFocus = false;/);
+  assert.match(JS, /form\.addEventListener\('focusin', function \(\) \{ if \(!autoFocus\) markStarted\(\); \}\);/);
+  assert.match(JS, /form\.addEventListener\('pointerdown', markStarted\);/);
+  const onInput = between(JS, "form.addEventListener('input', function (e) {", '\n    });');
+  assert.match(onInput, /t\.type === 'hidden' \|\| t\.name === 'website' \|\| !String\(t\.value \|\| ''\)\.trim\(\)\) return;/, 'hidden fields, the honeypot and empty values never count');
+  assert.match(onInput, /record\('callvix_booking_step', \{ booking_step: 'details_edited', cta_location: lastCta \}\);/);
+  assert.equal((JS.match(/booking_step: 'details_started'/g) || []).length, 1, 'one place records details_started');
+  assert.match(JS, /var openedAt = Date\.now\(\), formStarted = false, formEdited = false, busy = false;/, 'own flag names: the video code has its own `started` in the same scope');
+  assert.doesNotMatch(between(JS, 'var markStarted', "record('callvix_booking_step', { booking_step: 'details_edited'"), /[^A-Za-z_]started\b|[^A-Za-z_]edited\b/, 'form code never touches the video flag');
+  // run the real handlers: a button focus is not a start; a click, then typing, gives one start and one edit
+  const src = read(`${DIR}/assets/cv3b.js`);
+  const start = src.indexOf('    var markStarted'), end = src.indexOf("\n\n", src.indexOf("form.addEventListener('input'"));
+  const events = []; const state = {}; const h2 = {};
+  new Function('form', 'record', 'state', 'var formStarted = false, formEdited = false, lastCta = "hero"; var autoFocus = false; state.setAuto = function (v) { autoFocus = v; };\n' + src.slice(start, end))({ addEventListener: (t, f) => { h2[t] = f; } }, (n, p) => events.push(p.booking_step), state);
+  state.setAuto(true); h2.focusin(); state.setAuto(false);
+  assert.deepEqual(events, [], 'button focus is not counted');
+  h2.input({ target: { type: 'text', name: 'website', value: 'x' } });
+  h2.input({ target: { type: 'text', name: 'name', value: '  ' } });
+  assert.deepEqual(events, [], 'honeypot and blank values are not counted');
+  h2.input({ target: { type: 'text', name: 'name', value: 'D' } });
+  h2.input({ target: { type: 'text', name: 'name', value: 'Da' } });
+  h2.pointerdown();
+  assert.deepEqual(events, ['details_started', 'details_edited'], 'one start, one edit');
 });

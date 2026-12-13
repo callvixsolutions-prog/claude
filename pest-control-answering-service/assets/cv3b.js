@@ -9,7 +9,9 @@
  *
  * Measurement (names unchanged from the earlier landing page; GTM forwards them to GA4, Google Ads and Meta):
  *   callvix_cta_click     {cta_location}   a booking button
- *   callvix_booking_step  {booking_step}   details_started (first use of the form), details_sent (form accepted)
+ *   callvix_booking_step  {booking_step}   details_started (the visitor first clicks, taps or tabs into the form; not the
+ *                                          focus a booking button puts there), details_edited (first real typing or autofill
+ *                                          in a field, 13 Dec 2026), details_sent (form accepted)
  *   generate_lead         {cta_location}   once per accepted submission, only after send.php answers "accepted"
  *   callvix_video_play                     once per page view
  *   callvix_video_progress {video_percent} 50 and 100, once each per page view (retargeting video viewers)
@@ -99,6 +101,7 @@
   var lead = $('#cv3b-lead'), form = $('#cv3b-form'), firstField = $('#cv3b-name'), leadTitle = $('#cv3b-lead-title');
   var touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
   var lastCta = 'direct';
+  var autoFocus = false;                     // true only while a booking button moves focus into the form
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('[data-cv3b-book]');
     if (!a || !lead) return;
@@ -110,7 +113,7 @@
     // Phones and tablets: focus the form's title, not the first field, so the keyboard doesn't pop up mid-scroll
     // (screen readers still land on the form). Mouse and keyboard users go straight to the first field.
     if (touchOnly && leadTitle) leadTitle.focus({ preventScroll: true });
-    else if (firstField) firstField.focus({ preventScroll: true });
+    else if (firstField) { autoFocus = true; firstField.focus({ preventScroll: true }); autoFocus = false; }
   });
 
   /* ---------------- lead form ---------------- */
@@ -123,11 +126,26 @@
 
     // Time since the page loaded (not since the first click in the form: autofill can complete the form in a
     // second, and send.php treats anything under 3 s as a bot).
-    var openedAt = Date.now(), started = false, busy = false;
-    form.addEventListener('focusin', function () {
-      if (started) return;
-      started = true;
+    // formStarted/formEdited have their own names: the video code below has its own `started` in this same function
+    // scope (var), and sharing it lost details_started whenever the video had started first (found 13 Dec 2026).
+    var openedAt = Date.now(), formStarted = false, formEdited = false, busy = false;
+    // details_started: the visitor's own first click, tap or tab into the form. The focus a booking button puts on
+    // the first field (mouse and keyboard users) is not counted, so it no longer fires for people who never use the form.
+    var markStarted = function () {
+      if (formStarted) return;
+      formStarted = true;
       record('callvix_booking_step', { booking_step: 'details_started', cta_location: lastCta });
+    };
+    form.addEventListener('focusin', function () { if (!autoFocus) markStarted(); });
+    form.addEventListener('pointerdown', markStarted);
+    // details_edited: the first time a visible field actually gets a value (typing, paste or autofill).
+    form.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || t.type === 'hidden' || t.name === 'website' || !String(t.value || '').trim()) return;
+      markStarted();
+      if (formEdited) return;
+      formEdited = true;
+      record('callvix_booking_step', { booking_step: 'details_edited', cta_location: lastCta });
     });
 
     var digits = function (v) { var d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d; };
@@ -135,8 +153,8 @@
     var isEmail = function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v) && v.length <= 120; };
     var CHECKS = {
       name: function (v) { return v.length >= 2 ? '' : 'Please enter your name.'; },
-      business: function (v) { return v.length >= 2 ? '' : 'Please enter your business name.'; },
-      phone: function (v) { return isPhone(v) ? '' : 'Please enter a 10-digit U.S. mobile number, like (555) 123-4567.'; },
+      business: function (v) { return v.length >= 2 ? '' : 'Please enter your pest control company.'; },
+      phone: function (v) { return isPhone(v) ? '' : 'Please enter a 10-digit U.S. phone number, like (555) 123-4567.'; },
       email: function (v) { return isEmail(v) ? '' : 'Please enter an email address, like name@company.com.'; }
     };
     var ICON = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';

@@ -27,1025 +27,529 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any">
-<link rel="preload" href="/pest-control-answering-service/assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- The page's styles are inlined (speed pass, 2 Nov 2026), so the first paint does not wait for a stylesheet.
-     Source of truth: assets/cv3b.css. After editing it, run  node scripts/lp-inline-css.mjs  (a test checks they match). -->
-<style id="cv3b-css">
-/* Callvix Solutions landing page /pest-control-answering-service/ (live 27 Oct 2026; designed as review "Page B", 25–26 Oct).
-   Layout: navy split hero with a proof rail, then alternating white/grey/navy bands, one cyan action colour.
-   Every rule is scoped to [data-callvix-v3b] (on this page's <html>); classes and custom properties use cv3b-. */
-
-@font-face {
-  font-family: "Inter";
-  src: url("/pest-control-answering-service/assets/inter-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
+<!-- The page's styles are inlined, so the first paint does not wait for a stylesheet.
+     Source of truth: assets/lpd.css. After editing it, run  node scripts/lp-inline-css.mjs  (a test checks they match). -->
+<style id="lpd-css">
+/* Landing page styles, option D2 "the booked visit" (13 Dec 2026): navy opening, "Stay on the job" headline, a new-booking row on the first phone screen.
+   Source of truth for the inline <style id="lpd-css"> block in index.html: after editing, run  node scripts/lp-inline-css.mjs
+   The calendar page (schedule/index.html) still uses cv3b.css. */
+:root{
+  --navy:#101d4d; --navy-2:#17265f; --ink:#0f1834; --body:#2b3553; --muted:#5a6380;
+  --brand:#101d4d; --brand-2:#17265f; --brand-line:#33427f;
+  --teal:#2c8fa2; --teal-ink:#1d6f80; --link:#1d6f80;
+  --accent:#f4b740; --accent-hover:#ffcb5c; --accent-ink:#101d4d;
+  --paper:#fbf7ec; --paper-line:#e8dfc6; --yellow:#ffe27a; --line:#dfe3ee; --bg:#f5f6fa; --ok:#1f7a54; --bad:#b4232c;
+  --r:14px; --wrap:1160px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --head:var(--sans); --head-weight:800; --head-track:-.02em;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;font:400 17px/1.55 var(--sans);color:var(--body);background:#fff}
+img{max-width:100%;height:auto}
+a{color:var(--link)}
+h1,h2,h3{font-family:var(--head);font-weight:var(--head-weight);color:var(--ink);line-height:1.1;letter-spacing:var(--head-track);margin:0}
+p,figure,blockquote{margin:0}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:10px 14px;border-radius:8px;z-index:50}
+.skip:focus{left:8px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.on-light :focus-visible,.panel :focus-visible{outline-color:var(--teal)}
+h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 26px;border-radius:12px;border:0;font:700 18px/1.2 var(--sans);text-decoration:none;cursor:pointer}
+.btn--book{background:var(--accent);color:var(--accent-ink)}
+.btn--book:hover{background:var(--accent-hover);color:var(--accent-ink)}
+/* header */
+.top{background:var(--top-bg,var(--brand));border-bottom:1px solid var(--top-line,transparent)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:16px}
+.top .logo img{display:block;width:150px;height:auto}
+.top nav{display:flex;align-items:center;gap:22px}
+.top nav a.nav-link{color:var(--top-ink,#dfe5ff);text-decoration:none;font-weight:600;font-size:16px}
+.top nav a.nav-link:hover{text-decoration:underline}
+.top .btn{min-height:44px;padding:10px 18px;font-size:16px}
+/* hero basics */
+.eyebrow{font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--eyebrow,#9fd8e3)}
+.hero h1{font-size:clamp(32px,4vw,52px);margin:10px 0 14px}
+.lede{font-size:clamp(18px,1.6vw,20px);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.cta small{font-size:15px;max-width:22em}
+.quote-mini{margin:24px 0 0;padding:0 0 0 16px;border-left:3px solid var(--accent)}
+.quote-mini q{display:block;font-size:17px;quotes:"“" "”"}
+.quote-mini cite{display:block;margin-top:6px;font-style:normal;font-size:15px}
+/* outcome switch for the worked example */
+/* sections */
+section{padding:72px 0}
+.sec-label{font-size:14px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--teal-ink);margin-bottom:10px}
+.sec-title{font-size:clamp(28px,3.2vw,40px);max-width:20em}
+.sec-lede{font-size:19px;margin-top:12px;max-width:38em}
+.steps{list-style:none;margin:28px 0 0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 22px 56px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-family:var(--sans)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;width:2px;background:var(--line)}
+.steps h3{font-size:20px;margin-bottom:4px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card h3{font-size:21px;margin-bottom:12px}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{padding:9px 0 9px 32px;position:relative;border-top:1px solid #eef0f6}
+.card li:first-child{border-top:0}
+.card li::before{content:"";position:absolute;left:2px;top:13px;width:18px;height:18px;border-radius:50%}
+.card--do li::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat}
+.card--team li::before{background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10h9m-4-4l4 4-4 4' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat}
+.rules__grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}
+.approve{margin-top:20px;font-size:18px;color:var(--ink);font-weight:600}
+/* proof */
+.proof-quote blockquote{font-size:clamp(20px,2.2vw,27px);line-height:1.45;color:var(--proof-ink,var(--ink));font-weight:500;letter-spacing:-.01em}
+.proof-quote blockquote::before{content:"“";display:block;font:800 68px/.6 Georgia,serif;color:var(--accent);margin-bottom:16px}
+.proof-quote figcaption{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:17px;color:var(--proof-sub,var(--body))}
+.proof-quote figcaption img{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.proof-quote figcaption b{display:block;color:var(--proof-ink,var(--ink))}
+.video{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.video p{font-size:18px}
+/* pricing */
+.pricing{background:var(--bg)}
+.bill{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;margin-top:28px}
+.bill__main{background:var(--brand);color:#dfe5ff;border-radius:var(--r);padding:28px}
+.bill__main .amt{font-size:56px;font-weight:800;color:#fff;letter-spacing:-.03em;line-height:1;font-family:var(--sans)}
+.bill__main .amt small{font-size:20px;font-weight:600;color:#c9d1ef;letter-spacing:0}
+.bill__main p{margin-top:10px;font-size:18px}
+.percall{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.percall div{background:var(--brand-2);border:1px solid var(--brand-line);border-radius:12px;padding:16px}
+.percall b{display:block;font-size:30px;color:#fff;letter-spacing:-.02em;font-family:var(--sans)}
+.never{margin-top:20px;padding-top:16px;border-top:1px solid var(--brand-line);font-size:16px}
+.never b{color:#fff}
+.addons h3,.terms h3{font-size:19px;margin-bottom:8px}
+.addons table{width:100%;border-collapse:collapse;font-size:16px}
+.addons td{padding:11px 0;border-top:1px solid var(--line);vertical-align:top}
+.addons td:first-child{font-weight:800;color:var(--ink);font-size:19px;width:84px}
+.terms{margin-top:20px}
+.terms p{font-size:16px;margin-top:6px}
+.terms h3+p{margin-top:0}
+.terms p+h3{margin-top:16px}
+.nosetup{font-weight:700;color:var(--ink)}
+/* faq */
+.faq details{border-top:1px solid var(--line);max-width:820px}
+.faq details:last-of-type{border-bottom:1px solid var(--line)}
+.faq summary{min-height:56px;padding:15px 40px 15px 0;font-weight:700;color:var(--ink);font-size:18px;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:26px;color:var(--teal-ink)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{padding:0 0 18px;max-width:44em}
+.faq h2{margin-bottom:20px}
+/* booking */
+.book{background:var(--book-bg,var(--brand));color:#dfe5ff}
+.book .wrap{display:grid;grid-template-columns:.9fr 1.1fr;grid-template-areas:"head panel" "list panel";grid-template-rows:auto 1fr;gap:0 56px;align-items:start}
+.book-head{grid-area:head}.book-list{grid-area:list}.book .panel{grid-area:panel;min-width:0}
+.book h2{color:#fff}
+.book .sec-lede{color:#d7ddf5}
+.book-list{margin:22px 0 0;padding:0;list-style:none}
+.book-list li{padding:8px 0 8px 30px;position:relative}
+.book-list li::before{content:"";position:absolute;left:0;top:15px;width:14px;height:8px;border-left:3px solid var(--accent);border-bottom:3px solid var(--accent);transform:rotate(-45deg)}
+.panel{background:#fff;color:var(--body);border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.panel h3{font-size:24px;margin-bottom:16px}
+.panel .btn{width:100%;margin-top:6px}
+footer{background:#0a1336;color:#aab3d6;padding:32px 0;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer a{color:#dfe5ff}
+@media (max-width:899px){
+  .top .nav-link{display:none}
+  .top .logo img{width:124px}
+  .top .wrap{min-height:56px}
+  section{padding:52px 0}
+  .rules__grid,.bill,.video,.percall{grid-template-columns:1fr}
+  .book .wrap{grid-template-columns:1fr;grid-template-areas:"head" "panel" "list";gap:20px}
+  .book .sec-lede{font-size:17px}
+  .panel{padding:20px}
+  .cta .btn{width:100%}
 }
 
-[data-callvix-v3b] {
-  --cv3b-navy: #0B1B3F;          /* dark bands; white text 16.9:1 */
-  --cv3b-navy-2: #13284F;        /* raised surfaces on navy */
-  --cv3b-ink: #0E1A2F;           /* body text on light */
-  --cv3b-paper: #FFFFFF;
-  --cv3b-grey: #F3F6FA;          /* alternate band */
-  --cv3b-line: #E1E7EF;          /* decorative lines only */
-  --cv3b-field: #6B7C93;         /* form-field borders, 4.4:1 on white */
-  --cv3b-muted: #556479;         /* secondary text: 6.03:1 on white, 5.56:1 on grey */
-  --cv3b-cyan: #2EC4C9;          /* accents only: headline line 2, eyebrows, icons, chips, add-on prices */
-  --cv3b-cyan-hover: #5ED8DB;
-  --cv3b-gold: #F5B83D;          /* the one action colour: every booking button. Navy text 10.26:1 */
-  --cv3b-gold-hover: #E9A82A;    /* 8.78:1 */
-  --cv3b-gold-active: #DC9A1C;   /* 7.54:1 */
-  --cv3b-btn-ink: #0A1235;
-  --cv3b-strip: #0A1235;         /* mid-page strip; separated from the navy pricing band by teal rules */
-  --cv3b-teal: #0A7C82;          /* teal text on light: 4.98:1 on white, 4.59:1 on grey */
-  --cv3b-tint: #E3F7F8;
-  --cv3b-on-dark: #C9D4E5;       /* secondary text on navy */
-  --cv3b-on-dark-accent: #5ED8DB;/* accent text on navy: 9.9:1 */
-  --cv3b-error: #A12622;
-  --cv3b-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --cv3b-gutter: 32px;
-  --cv3b-section-y: 88px;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  background: var(--cv3b-paper);
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero{background:var(--brand);color:#d7ddf5;padding:30px 0 64px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.hero h1{color:#fff;font-size:clamp(40px,4.4vw,58px);line-height:1.02}
+.hero h1 span{display:block;color:#ffd77a}
+.cta small{color:#c3cbea}
+.quote-mini q{color:#fff}.quote-mini cite{color:#c3cbea}.quote-mini cite b{color:#fff}
+.scene{position:relative;margin:0 0 40px}
+.scene img{display:block;width:100%;border-radius:10px;aspect-ratio:3/2;object-fit:cover;background:var(--brand-2)}
+.example .wrap{display:grid;grid-template-columns:1fr 460px;gap:56px;align-items:start}
+.example .outcomes{position:sticky;top:20px}
+.proof{background:var(--navy);color:#d7ddf5;--proof-ink:#fff;--proof-sub:#c3cbea}
+.proof .wrap{max-width:900px}
+.proof .sec-label{color:#9fd8e3}
+.setup{background:var(--bg)}
+.setup .wrap>.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:8px}
+.setup .steps{margin-top:22px}
+.setup .rules__grid{grid-template-columns:1fr;margin-top:22px}
+.watch{display:inline-flex;align-items:center;gap:10px;margin-top:18px;font-weight:700;min-height:44px}
+@media (max-width:899px){
+  .hero{padding:12px 0 36px}
+  .hero .wrap{grid-template-columns:1fr;gap:0}
+  .example .wrap,.setup .wrap>.cols{grid-template-columns:1fr;gap:28px}
+  .example .outcomes{position:static}
+  .eyebrow{font-size:13.5px}
+  .hero h1{font-size:38px;margin:6px 0 12px}
+  .hero .lede{display:none}
+  .cta{gap:8px}
+  .cta .btn{width:100%}
+  .cta small{display:none}
+  .quote-mini{margin-top:18px}
+  .scene{margin:28px 0 0}
 }
-@media (prefers-reduced-motion: no-preference) { [data-callvix-v3b] { scroll-behavior: smooth; } }
-[data-callvix-v3b] body { margin: 0; background: var(--cv3b-paper); color: var(--cv3b-ink); font-family: var(--cv3b-font); font-size: 17px; line-height: 1.6; font-synthesis-weight: none; overflow-wrap: break-word; }
-[data-callvix-v3b] *, [data-callvix-v3b] *::before, [data-callvix-v3b] *::after { box-sizing: border-box; }
-[data-callvix-v3b] img { display: block; max-width: 100%; height: auto; }
-[data-callvix-v3b] h1, [data-callvix-v3b] h2, [data-callvix-v3b] h3, [data-callvix-v3b] p, [data-callvix-v3b] ul, [data-callvix-v3b] ol, [data-callvix-v3b] figure, [data-callvix-v3b] blockquote { margin: 0; }
-/* zero-specificity reset, so component rules can still set their own padding */
-[data-callvix-v3b] :where(ul[role="list"], ol[role="list"]) { list-style: none; padding: 0; }
-[data-callvix-v3b] [hidden] { display: none !important; }
-[data-callvix-v3b] button, [data-callvix-v3b] input, [data-callvix-v3b] select, [data-callvix-v3b] textarea { font: inherit; color: inherit; }
-[data-callvix-v3b] svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-[data-callvix-v3b] .cv3b-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-[data-callvix-v3b] .cv3b-ico { width: 20px; height: 20px; }
-[data-callvix-v3b] .cv3b-nowrap { white-space: nowrap; }
-[data-callvix-v3b] .cv3b-visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-
-/* Focus: navy ring on light, white ring on dark */
-[data-callvix-v3b] :focus { outline: none; }
-[data-callvix-v3b] :focus-visible { outline: 3px solid var(--cv3b-navy); outline-offset: 3px; }
-[data-callvix-v3b] .cv3b-hero :focus-visible, [data-callvix-v3b] .cv3b-section--navy :focus-visible,
-[data-callvix-v3b] .cv3b-footer :focus-visible, [data-callvix-v3b] .cv3b-strip :focus-visible { outline-color: var(--cv3b-paper); }
-[data-callvix-v3b] [tabindex="-1"]:focus { outline: none; }
-[data-callvix-v3b] .cv3b-book h2:focus-visible, [data-callvix-v3b] .cv3b-scheduler__title:focus-visible { outline: 2px solid var(--cv3b-teal); outline-offset: 6px; border-radius: 2px; }
-[data-callvix-v3b] .cv3b-error-summary:focus { outline: 3px solid var(--cv3b-navy); outline-offset: 3px; }
-
-/* Layout */
-[data-callvix-v3b] .cv3b-wrap { width: 100%; max-width: calc(1200px + 2 * var(--cv3b-gutter)); margin-inline: auto; padding-inline: var(--cv3b-gutter); }
-[data-callvix-v3b] .cv3b-section { padding-block: var(--cv3b-section-y); background: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-section--grey { background: var(--cv3b-grey); }
-[data-callvix-v3b] .cv3b-section--navy { background: var(--cv3b-navy); color: var(--cv3b-paper); }
-/* room for the sticky header (desktop and tablet only; on phones the header scrolls away) */
-@media (min-width: 768px) { [data-callvix-v3b] section[id] { scroll-margin-top: 76px; } }
-
-/* Type */
-[data-callvix-v3b] .cv3b-h1 { font-size: 52px; font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; color: var(--cv3b-paper); text-wrap: balance; }
-[data-callvix-v3b] .cv3b-h1__line, [data-callvix-v3b] .cv3b-h1__accent { display: block; text-wrap: balance; }
-[data-callvix-v3b] .cv3b-h1__accent { color: var(--cv3b-on-dark-accent); }
-/* Keep "Appointments booked" together wherever it fits (measured: 360px and up); 320px phones wrap naturally */
-@media (min-width: 360px) { [data-callvix-v3b] .cv3b-keep { white-space: nowrap; } }
-[data-callvix-v3b] .cv3b-h2 { font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
-[data-callvix-v3b] .cv3b-h3 { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
-[data-callvix-v3b] .cv3b-kicker { display: inline-block; margin-bottom: 14px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-kicker--dark { color: var(--cv3b-on-dark-accent); }
-[data-callvix-v3b] .cv3b-lede { margin-top: 16px; font-size: 18px; line-height: 1.6; color: var(--cv3b-muted); max-width: 46ch; }
-[data-callvix-v3b] .cv3b-head { margin-bottom: 44px; max-width: 760px; }
-[data-callvix-v3b] .cv3b-head--center { margin-inline: auto; text-align: center; }
-[data-callvix-v3b] .cv3b-helper { font-size: 14px; line-height: 1.5; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-link { color: var(--cv3b-teal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
-/* Buttons: one action colour */
-[data-callvix-v3b] .cv3b-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 52px; padding: 13px 24px; border: 2px solid transparent; border-radius: 10px;
-  background: var(--cv3b-gold); color: var(--cv3b-btn-ink); font-size: 16px; font-weight: 700; line-height: 1.2;
-  text-decoration: none; text-align: center; cursor: pointer;
-  transition: background-color 140ms ease, transform 140ms ease;
+@media (max-width:380px){
+  .top .wrap{min-height:56px}.top .logo img{width:128px}.top .btn{min-height:40px;padding:8px 14px}
+  .eyebrow{display:none}.hero{padding-top:10px}
+  .hero h1{font-size:30px;margin:2px 0 10px}
 }
-[data-callvix-v3b] .cv3b-btn:hover { background: var(--cv3b-gold-hover); color: var(--cv3b-btn-ink); transform: translateY(-1px); }
-[data-callvix-v3b] .cv3b-btn:active { background: var(--cv3b-gold-active); transform: none; }
-[data-callvix-v3b] .cv3b-btn .cv3b-ico { transition: transform 140ms ease; }
-[data-callvix-v3b] .cv3b-btn:hover .cv3b-ico { transform: translateX(3px); }
-[data-callvix-v3b] .cv3b-btn--lg { min-height: 58px; padding: 15px 30px; font-size: 17px; }
-[data-callvix-v3b] .cv3b-btn--sm { min-height: 44px; padding: 9px 18px; font-size: 15px; }
-[data-callvix-v3b] .cv3b-btn--block { display: flex; width: 100%; }
-[data-callvix-v3b] .cv3b-btn--ghost, [data-callvix-v3b] .cv3b-btn--secondary { background: var(--cv3b-paper); color: var(--cv3b-navy); border-color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-btn--ghost:hover, [data-callvix-v3b] .cv3b-btn--secondary:hover { background: var(--cv3b-grey); }
-[data-callvix-v3b] .cv3b-textbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--cv3b-teal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-[data-callvix-v3b] .cv3b-textbtn svg { width: 20px; height: 20px; }
-@media (prefers-reduced-motion: reduce) {
+.cal__new{display:inline-block;margin-bottom:3px;font:700 13px/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:#1d6b2e;background:#dff3e4;border-radius:999px;padding:4px 8px}
+
+.cta-price{display:inline-flex;align-items:center;min-height:44px;color:#ffd77a;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+.example{background:var(--bg)}
+.setup{background:#fff}
+.proof .video{margin-top:40px}
+.proof .video p{color:#d7ddf5}.proof .video b{color:#fff}
+.proof-cta{margin-top:32px}
+.pricing-cta{margin-top:32px;text-align:center}
+.book .sec-label{color:#9fd8e3}
+@media (min-width:900px){.cal__new{white-space:nowrap}}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:24px}
+@media (max-width:899px){
+  .cta{gap:4px;margin-top:16px}
+  .cta-price{margin:0 auto}
+}
+@media (max-width:380px){
+  .cta{margin-top:10px}
 }
 
-/* Skip link and review notice */
-[data-callvix-v3b] .cv3b-skip { position: absolute; left: 16px; top: 8px; z-index: 60; transform: translateY(-200%); background: var(--cv3b-paper); color: var(--cv3b-navy); padding: 12px 16px; border-radius: 8px; font-weight: 700; }
-[data-callvix-v3b] .cv3b-skip:focus { transform: none; outline: 3px solid var(--cv3b-navy); outline-offset: 3px; }
-
-/* Header: slim, sticky on desktop */
-[data-callvix-v3b] .cv3b-header { position: sticky; top: 0; z-index: 40; background: var(--cv3b-paper); border-bottom: 1px solid var(--cv3b-line); }
-[data-callvix-v3b] .cv3b-header__inner { min-height: 72px; display: flex; align-items: center; gap: 16px 32px; padding-block: 10px; }
-[data-callvix-v3b] .cv3b-header__logo { display: inline-flex; align-items: center; min-height: 44px; margin-right: auto; }
-[data-callvix-v3b] .cv3b-header__logo img { width: 124px; height: auto; }
-[data-callvix-v3b] .cv3b-header__logo, [data-callvix-v3b] .cv3b-footer__brand { text-decoration: none; }
-[data-callvix-v3b] .cv3b-footer__brand { display: inline-flex; align-items: center; }
-[data-callvix-v3b] .cv3b-header__nav { display: flex; gap: 28px; }
-[data-callvix-v3b] .cv3b-header__link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-inline: 4px; color: var(--cv3b-ink); font-size: 15px; font-weight: 600; text-decoration: none; }
-[data-callvix-v3b] .cv3b-header__link:hover { color: var(--cv3b-teal); }
-
-/* 1. Hero */
-[data-callvix-v3b] .cv3b-hero { background: var(--cv3b-navy); color: var(--cv3b-paper); padding-top: 48px; overflow: hidden; }
-[data-callvix-v3b] .cv3b-hero__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 64px; align-items: center; }
-/* Plain label, not a chip (8 Nov 2026: visitors tapped it like a button) */
-[data-callvix-v3b] .cv3b-pill { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cv3b-cyan); box-shadow: 0 0 0 4px rgba(46, 196, 201, 0.22); }
-[data-callvix-v3b] .cv3b-hero .cv3b-h1 { margin-top: 20px; }
-[data-callvix-v3b] .cv3b-hero__sub { margin-top: 22px; font-size: 19px; line-height: 1.6; color: var(--cv3b-on-dark); max-width: 44ch; }
-[data-callvix-v3b] .cv3b-hero__cta { margin-top: 32px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-[data-callvix-v3b] .cv3b-hero__micro { font-size: 15px; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-hero__visual { justify-self: end; width: 100%; max-width: 430px; }
-[data-callvix-v3b] .cv3b-hero__frame { position: relative; margin-bottom: 28px; }
-/* Teal accent frame: same radius as the photo, offset 18px right and down, behind the photo; space kept inside the column */
-[data-callvix-v3b] .cv3b-hero__photo { --cv3b-frame-offset: 18px; --cv3b-frame-radius: 20px; position: relative; display: block; margin: 0 var(--cv3b-frame-offset) var(--cv3b-frame-offset) 0; }
-[data-callvix-v3b] .cv3b-hero__photo::before { content: ""; position: absolute; inset: var(--cv3b-frame-offset) calc(-1 * var(--cv3b-frame-offset)) calc(-1 * var(--cv3b-frame-offset)) var(--cv3b-frame-offset); border: 2px solid var(--cv3b-cyan); border-radius: var(--cv3b-frame-radius); z-index: 0; pointer-events: none; }
-[data-callvix-v3b] .cv3b-hero__photo .cv3b-hero__img { position: relative; z-index: 1; }
-[data-callvix-v3b] .cv3b-feed { z-index: 2; }
-[data-callvix-v3b] .cv3b-hero__img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; border-radius: 20px; background: var(--cv3b-navy-2); }
-[data-callvix-v3b] .cv3b-feed { position: absolute; left: -60px; bottom: -24px; width: 304px; padding: 14px; border-radius: 14px; background: var(--cv3b-paper); color: var(--cv3b-ink); box-shadow: 0 22px 48px rgba(2, 8, 26, 0.38); }
-[data-callvix-v3b] .cv3b-feed__label { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--cv3b-line); font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--cv3b-ink); white-space: nowrap; }
-[data-callvix-v3b] .cv3b-feed__dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22); }
-[data-callvix-v3b] .cv3b-feed__dot::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; background: rgba(34, 197, 94, 0.35); animation: cv3b-pulse 2.2s ease-out infinite; }
-@keyframes cv3b-pulse { 0% { transform: scale(0.8); opacity: 0.9; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { [data-callvix-v3b] .cv3b-feed__dot::after { animation: none; opacity: 0; } }
-[data-callvix-v3b] .cv3b-feed__list { display: grid; gap: 10px; }
-[data-callvix-v3b] .cv3b-feed__item { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.35; }
-[data-callvix-v3b] .cv3b-feed__item b { display: block; font-size: 12px; font-weight: 700; color: var(--cv3b-muted); letter-spacing: 0.02em; }
-[data-callvix-v3b] .cv3b-feed__icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--cv3b-grey); color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-feed__icon--ok { background: var(--cv3b-cyan); color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-feed__icon .cv3b-ico { width: 18px; height: 18px; }
-[data-callvix-v3b] .cv3b-rail { justify-content: space-between; margin-top: 44px; padding-block: 22px 28px; border-top: 1px solid rgba(255, 255, 255, 0.14); display: grid; grid-template-columns: repeat(3, auto); gap: 16px 32px; }
-[data-callvix-v3b] .cv3b-rail li { display: flex; gap: 12px; align-items: center; font-size: 15px; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-rail b { color: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-rail .cv3b-ico { color: var(--cv3b-on-dark-accent); width: 22px; height: 22px; }
-
-/* 2. Proof */
-[data-callvix-v3b] .cv3b-proof { padding-block: 80px; background: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-proof__card { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 32px; max-width: 1000px; margin-inline: auto; }
-[data-callvix-v3b] .cv3b-proof__mark { grid-row: 1 / span 3; width: 56px; height: 42px; fill: var(--cv3b-cyan); stroke: none; margin-top: 4px; }
-[data-callvix-v3b] .cv3b-proof__label { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv3b-teal); text-wrap: balance; }
-[data-callvix-v3b] .cv3b-proof__quote { margin-top: 12px; font-size: 28px; font-weight: 500; line-height: 1.45; letter-spacing: -0.012em; color: var(--cv3b-ink); text-wrap: pretty; }
-[data-callvix-v3b] .cv3b-proof__quote strong { font-weight: 700; background: linear-gradient(transparent 62%, #BFEFF1 62%); }
-[data-callvix-v3b] .cv3b-proof__by { margin-top: 28px; display: flex; align-items: center; gap: 14px; }
-/* The client's own local brand mark, at its original colours and proportions */
-[data-callvix-v3b] .cv3b-proof__logo { flex: none; width: 52px; height: 52px; object-fit: contain; }
-[data-callvix-v3b] .cv3b-proof__name { display: block; font-weight: 700; font-size: 17px; }
-[data-callvix-v3b] .cv3b-proof__role { display: block; font-size: 15px; color: var(--cv3b-muted); }
-
-/* 2. Problem and value: copy left, a progression from three busy moments to the answer */
-
-/* 4. Features on one four-step track */
-[data-callvix-v3b] .cv3b-track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; position: relative; }
-[data-callvix-v3b] .cv3b-track::before { content: ""; position: absolute; top: 26px; left: 28px; right: calc((100% - 72px) / 4 - 28px); border-top: 2px solid #C9D7E6; }
-/* Desktop: the four steps share rows, so labels, headings and text line up across columns */
-@media (min-width: 1024px) {
-  [data-callvix-v3b] .cv3b-track { grid-template-rows: auto auto 1fr; row-gap: 0; }
-  [data-callvix-v3b] .cv3b-track > .cv3b-track__step { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px; }
+/* ---- live-page parts kept from the current landing page: progress line, lead form, phone booking bar, video ---- */
+.progress{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none;font-size:14px;font-weight:700;color:var(--muted)}
+.progress li{flex:1;padding-top:8px;border-top:4px solid var(--line)}
+.progress li:first-child{border-color:var(--teal);color:var(--ink)}
+.panel h3{outline:none}
+.panel .intro{margin:-8px 0 16px;font-size:16px}
+.cv3b-field{margin-bottom:14px}
+.cv3b-label{display:block;font-weight:700;color:var(--ink);margin-bottom:6px;font-size:16px}
+.cv3b-input{width:100%;min-height:52px;padding:12px 14px;font:400 17px/1.3 var(--sans);color:var(--ink);border:2px solid #c9cfdf;border-radius:10px;background:#fff}
+.cv3b-input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px rgba(44,143,162,.25)}
+.cv3b-input[aria-invalid=true]{border-color:var(--bad)}
+.cv3b-field__error{color:var(--bad);font-size:15px;font-weight:600;margin:0 0 6px}
+.cv3b-field__hint{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink)}
+.cv3b-field__hint-use{display:inline;min-height:44px;padding:10px 2px;border:0;background:none;font:inherit;font-weight:700;color:var(--teal-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cv3b-hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.cv3b-visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.panel .btn{width:100%;margin-top:6px}
+.panel .btn[aria-busy=true]{opacity:.8;cursor:progress}
+.cv3b-reassure{font-size:15px;font-weight:600;color:var(--ink);margin-top:12px}
+.cv3b-consent{font-size:14px;color:var(--muted);margin-top:8px}
+.cv3b-form__alert{background:#fdecee;color:var(--bad);border-radius:10px;padding:12px 14px;font-weight:600;margin-top:14px}
+.book-qual{margin-top:18px;font-size:15px;color:#c3cbea}
+.cv3b-sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(10,20,50,.12)}
+.cv3b-sticky[hidden]{display:none}
+.cv3b-sticky .btn{flex:1;min-height:50px;font-size:17px}
+.cv3b-sticky a.link{font-weight:700;color:var(--ink);padding:12px 6px}
+html.cv3b-has-sticky{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html.cv3b-has-sticky body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.cv3b-video__frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:0 24px 56px rgba(11,27,63,.14)}
+.cv3b-video__facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:var(--navy);cursor:pointer}
+.cv3b-video__facade picture,.cv3b-video__poster{display:block;width:100%;height:100%;object-fit:cover}
+.cv3b-video__facade:focus-visible{outline:3px solid var(--accent);outline-offset:-6px}
+.cv3b-video__play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 8px;border-radius:999px;background:var(--navy);color:#fff;font:700 18px/1 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.cv3b-video__play-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.cv3b-video__play-icon svg{fill:currentColor;stroke:none;margin-left:3px}
+.cv3b-video__player{display:block;width:100%;height:100%;background:var(--navy)}
+.cv3b-video__frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.cv3b-video__end{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(11,27,63,.94);color:#dfe5ff}
+.cv3b-video__end[hidden]{display:none}
+.cv3b-video__end-title{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.01em;text-wrap:balance}
+.cv3b-video__end .cv3b-btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:12px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px/1.2 var(--sans);text-decoration:none}
+.cv3b-video__again{padding:6px 10px;border:0;background:none;color:#dfe5ff;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cv3b-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv3b-sprite{position:absolute;width:0;height:0;overflow:hidden}
+@media (max-width:899px){
+  .cv3b-video__frame{border-radius:12px}
+  .cv3b-video__play{gap:10px;padding:6px 18px 6px 6px;font-size:16px}
+  .cv3b-video__play-icon{width:44px;height:44px}
+  .cv3b-video__end{gap:8px;padding:12px}
+  .cv3b-video__end-title{font-size:17px}
 }
-[data-callvix-v3b] .cv3b-track__step { position: relative; display: flex; flex-direction: column; gap: 10px; }
-[data-callvix-v3b] .cv3b-track__node { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: none; }
-[data-callvix-v3b] .cv3b-track__num { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 16px; background: var(--cv3b-navy); color: var(--cv3b-on-dark-accent); box-shadow: 0 0 0 6px var(--cv3b-grey); }
-[data-callvix-v3b] .cv3b-track__num .cv3b-ico { width: 24px; height: 24px; }
-[data-callvix-v3b] .cv3b-track__label { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-track__step .cv3b-h3 { margin-top: 4px; }
-[data-callvix-v3b] .cv3b-track__step > p { color: var(--cv3b-muted); }
+@media (max-height:500px) and (orientation:landscape){.cv3b-sticky{display:none!important}}
 
-/* LP_VIDEO slot: 16:9, max 880px, inserted before the training chips only when the flag is on */
-[data-callvix-v3b] .cv3b-video { max-width: 880px; margin: 48px auto 0; }
-[data-callvix-v3b] .cv3b-video__title { margin-bottom: 16px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; text-wrap: balance; }
-[data-callvix-v3b] .cv3b-video__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: var(--cv3b-navy); box-shadow: 0 24px 56px rgba(11, 27, 63, 0.14); }
-[data-callvix-v3b] .cv3b-video__facade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: var(--cv3b-navy); cursor: pointer; }
-[data-callvix-v3b] .cv3b-video__facade picture, [data-callvix-v3b] .cv3b-video__poster { display: block; width: 100%; height: 100%; object-fit: cover; }
-[data-callvix-v3b] .cv3b-video__facade:focus-visible { outline: 3px solid var(--cv3b-gold); outline-offset: -6px; }
-[data-callvix-v3b] .cv3b-video__play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; padding: 8px 22px 8px 8px; border-radius: 999px; background: var(--cv3b-navy); color: var(--cv3b-paper); font-size: 17px; font-weight: 700; box-shadow: 0 12px 32px rgba(2, 8, 26, 0.4); }
-[data-callvix-v3b] .cv3b-video__play-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: var(--cv3b-gold); color: var(--cv3b-btn-ink); }
-[data-callvix-v3b] .cv3b-video__play-icon svg { fill: currentColor; stroke: none; margin-left: 3px; }
-[data-callvix-v3b] .cv3b-video__player { display: block; width: 100%; height: 100%; background: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-video__frame iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; }
-
-/* 5. Getting started: three numbered steps and the reassurances */
-[data-callvix-v3b] .cv3b-start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; counter-reset: none; }
-[data-callvix-v3b] .cv3b-start__step { position: relative; padding: 28px; border-radius: 18px; border: 1px solid var(--cv3b-line); background: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-start__step:not(:last-child)::after { content: ""; position: absolute; top: 50px; right: -25px; width: 26px; border-top: 2px dashed var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-start__num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cv3b-cyan); color: var(--cv3b-navy); font-weight: 800; font-size: 18px; }
-[data-callvix-v3b] .cv3b-start__step .cv3b-h3 { margin-top: 18px; }
-[data-callvix-v3b] .cv3b-start__step p { margin-top: 8px; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-assure { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
-[data-callvix-v3b] .cv3b-assure li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: var(--cv3b-tint); color: #075E63; font-size: 14px; font-weight: 600; }
-[data-callvix-v3b] .cv3b-assure .cv3b-ico { width: 16px; height: 16px; stroke-width: 2.4; }
-
-/* 5. CTA strip */
-[data-callvix-v3b] .cv3b-strip { background: var(--cv3b-strip); color: var(--cv3b-paper); border-top: 2px solid var(--cv3b-cyan); border-bottom: 2px solid var(--cv3b-cyan); }
-[data-callvix-v3b] .cv3b-strip__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-block: 28px; }
-[data-callvix-v3b] .cv3b-strip__text { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
-
-/* 6. Pricing */
-[data-callvix-v3b] .cv3b-pricing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
-[data-callvix-v3b] .cv3b-pricing__main { display: grid; gap: 16px; }
-[data-callvix-v3b] .cv3b-plan { padding: 36px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; background: var(--cv3b-navy-2); }
-[data-callvix-v3b] .cv3b-plan__label { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cv3b-on-dark-accent); }
-[data-callvix-v3b] .cv3b-plan__price { margin-top: 10px; display: flex; align-items: baseline; flex-wrap: wrap; }
-[data-callvix-v3b] .cv3b-plan__num { font-size: 76px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
-[data-callvix-v3b] .cv3b-plan__per { margin-left: 4px; font-size: 20px; font-weight: 600; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-plan__usage { margin-top: 10px; font-size: 21px; font-weight: 700; }
-[data-callvix-v3b] .cv3b-plan__list { margin-top: 26px; display: grid; gap: 12px; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-plan__list li { display: flex; gap: 12px; align-items: flex-start; }
-[data-callvix-v3b] .cv3b-plan__list .cv3b-ico { color: var(--cv3b-on-dark-accent); margin-top: 3px; stroke-width: 2.4; }
-[data-callvix-v3b] .cv3b-plan__terms { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.14); font-weight: 600; }
-[data-callvix-v3b] .cv3b-plan__permin { margin-top: 8px; font-size: 15px; color: var(--cv3b-on-dark); max-width: 42ch; }
-[data-callvix-v3b] .cv3b-addons { padding: 28px 30px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; background: var(--cv3b-navy-2); }
-[data-callvix-v3b] .cv3b-addons__title { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--cv3b-on-dark-accent); }
-[data-callvix-v3b] .cv3b-addons__list { margin-top: 10px; }
-[data-callvix-v3b] .cv3b-addons__list li { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-[data-callvix-v3b] .cv3b-addons__list li:last-child { border-bottom: 0; padding-bottom: 4px; }
-[data-callvix-v3b] .cv3b-addons__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-[data-callvix-v3b] .cv3b-addons__name { font-weight: 700; }
-[data-callvix-v3b] .cv3b-addons__desc { font-size: 14px; line-height: 1.45; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-addons__price { flex: none; font-size: 17px; font-weight: 800; color: var(--cv3b-on-dark-accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-[data-callvix-v3b] .cv3b-pricing__side { display: grid; gap: 24px; }
-[data-callvix-v3b] .cv3b-terms { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-[data-callvix-v3b] .cv3b-terms dt { font-size: 14px; font-weight: 700; color: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-terms dd { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--cv3b-on-dark); }
-
-/* 7. FAQ */
-[data-callvix-v3b] .cv3b-faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; max-width: 1080px; margin-inline: auto; }
-[data-callvix-v3b] .cv3b-q { border-top: 1px solid var(--cv3b-line); }
-[data-callvix-v3b] .cv3b-q__summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; cursor: pointer; list-style: none; font-size: 17px; font-weight: 700; line-height: 1.4; }
-[data-callvix-v3b] .cv3b-q__summary::-webkit-details-marker { display: none; }
-[data-callvix-v3b] .cv3b-q__summary::marker { content: ""; }
-[data-callvix-v3b] .cv3b-q__summary:hover { color: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-q__icon { position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--cv3b-grey); color: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-q__icon::before, [data-callvix-v3b] .cv3b-q__icon::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; border-radius: 1px; transform: translate(-50%, -50%); }
-[data-callvix-v3b] .cv3b-q__icon::before { width: 12px; height: 2px; }
-[data-callvix-v3b] .cv3b-q__icon::after { width: 2px; height: 12px; }
-[data-callvix-v3b] .cv3b-q[open] .cv3b-q__icon { background: var(--cv3b-cyan); color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-q[open] .cv3b-q__icon::after { display: none; }
-[data-callvix-v3b] .cv3b-q__body { padding: 0 44px 22px 0; font-size: 16px; color: var(--cv3b-muted); }
-
-/* 8. Booking */
-[data-callvix-v3b] .cv3b-book { padding-block: var(--cv3b-section-y); background: var(--cv3b-grey); }
-[data-callvix-v3b] .cv3b-book__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "head sched" "more sched"; column-gap: 72px; align-items: start; }
-[data-callvix-v3b] .cv3b-book__head { grid-area: head; }
-[data-callvix-v3b] .cv3b-book__more { grid-area: more; }
-[data-callvix-v3b] .cv3b-book__gets { margin-top: 18px; display: grid; gap: 12px; }
-[data-callvix-v3b] .cv3b-book__gets li { display: flex; gap: 12px; align-items: flex-start; font-weight: 500; }
-[data-callvix-v3b] .cv3b-book__gets .cv3b-ico { color: var(--cv3b-teal); margin-top: 3px; stroke-width: 2.4; }
-[data-callvix-v3b] .cv3b-next { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
-[data-callvix-v3b] .cv3b-next li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: 999px; background: var(--cv3b-paper); border: 1px solid var(--cv3b-line); font-size: 14px; font-weight: 600; }
-[data-callvix-v3b] .cv3b-next__n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cv3b-navy); color: var(--cv3b-paper); font-size: 12px; font-weight: 700; }
-[data-callvix-v3b] .cv3b-book__qualifier { margin-top: 24px; font-size: 14px; line-height: 1.5; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-scheduler { grid-area: sched; min-width: 0; min-height: 300px; display: flex; flex-direction: column; gap: 16px; padding: 36px; border-radius: 20px; background: var(--cv3b-paper); border: 1px solid var(--cv3b-line); box-shadow: 0 24px 56px rgba(11, 27, 63, 0.08); }
-[data-callvix-v3b] .cv3b-scheduler__title { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.25; }
-[data-callvix-v3b] .cv3b-scheduler__action { margin-top: 8px; }
-[data-callvix-v3b] .cv3b-scheduler__action--pair { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
-[data-callvix-v3b] .cv3b-scheduler__example, [data-callvix-v3b] .cv3b-scheduler__nojs { font-size: 14px; line-height: 1.5; background: var(--cv3b-tint); padding: 10px 12px; border-radius: 8px; }
-[data-callvix-v3b] .cv3b-scheduler__loading { font-weight: 700; }
-[data-callvix-v3b] .cv3b-scheduler__back { margin-bottom: -8px; }
-[data-callvix-v3b] .cv3b-scheduler__chosen { font-weight: 600; }
-[data-callvix-v3b] .cv3b-slots__day { font-weight: 700; margin-bottom: 12px; }
-[data-callvix-v3b] .cv3b-slots__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
-[data-callvix-v3b] .cv3b-slot { min-height: 48px; padding: 10px 12px; border: 2px solid var(--cv3b-teal); border-radius: 10px; background: var(--cv3b-paper); color: var(--cv3b-teal); font-weight: 700; cursor: pointer; }
-[data-callvix-v3b] .cv3b-slot:hover { background: var(--cv3b-tint); color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-form { display: grid; gap: 20px; }
-[data-callvix-v3b] .cv3b-field { display: grid; gap: 6px; }
-[data-callvix-v3b] .cv3b-label { font-weight: 600; font-size: 16px; line-height: 1.4; }
-[data-callvix-v3b] .cv3b-optional { font-weight: 400; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-input, [data-callvix-v3b] .cv3b-select { width: 100%; min-height: 48px; padding: 10px 12px; font-size: 17px; line-height: 1.4; background: var(--cv3b-paper); color: var(--cv3b-ink); border: 1px solid var(--cv3b-field); border-radius: 10px; }
-[data-callvix-v3b] .cv3b-select { max-width: 320px; }
-[data-callvix-v3b] .cv3b-textarea { min-height: 112px; resize: vertical; }
-[data-callvix-v3b] .cv3b-input:focus, [data-callvix-v3b] .cv3b-select:focus { outline: 3px solid var(--cv3b-navy); outline-offset: 2px; }
-[data-callvix-v3b] .cv3b-input[aria-invalid="true"] { border: 2px solid var(--cv3b-error); }
-[data-callvix-v3b] .cv3b-field__error { display: flex; gap: 6px; align-items: flex-start; color: var(--cv3b-error); font-size: 15px; font-weight: 600; line-height: 1.4; }
-[data-callvix-v3b] .cv3b-field__error svg { width: 18px; height: 18px; margin-top: 1px; }
-[data-callvix-v3b] .cv3b-error-summary { border: 2px solid var(--cv3b-error); border-left-width: 6px; border-radius: 8px; padding: 14px 16px; }
-[data-callvix-v3b] .cv3b-error-summary__title { display: flex; gap: 8px; align-items: center; color: var(--cv3b-error); font-weight: 700; }
-[data-callvix-v3b] .cv3b-error-summary__title svg { width: 20px; height: 20px; }
-[data-callvix-v3b] .cv3b-error-summary__list { margin-top: 8px; display: grid; gap: 2px; }
-[data-callvix-v3b] .cv3b-error-summary__list a { color: var(--cv3b-error); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; min-height: 32px; align-items: center; }
-[data-callvix-v3b] .cv3b-privacy { font-size: 14px; line-height: 1.5; color: var(--cv3b-muted); }
-
-/* Footer, review panel, sticky phone CTA */
-[data-callvix-v3b] .cv3b-footer { background: var(--cv3b-navy); color: var(--cv3b-paper); padding-block: 36px; }
-[data-callvix-v3b] .cv3b-footer__inner { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
-[data-callvix-v3b] .cv3b-footer__logo { width: 124px; height: auto; }
-[data-callvix-v3b] .cv3b-footer__copy { margin-top: 14px; font-size: 15px; }
-[data-callvix-v3b] .cv3b-footer__small { margin-top: 8px; font-size: 13px; color: var(--cv3b-on-dark); max-width: 70ch; }
-[data-callvix-v3b] .cv3b-footer__links { display: flex; gap: 24px; }
-[data-callvix-v3b] .cv3b-footer__links a { color: var(--cv3b-paper); display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
-[data-callvix-v3b] .cv3b-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: var(--cv3b-paper); border-top: 1px solid var(--cv3b-line); padding: 12px var(--cv3b-gutter) calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px rgba(11, 27, 63, 0.08); }
-[data-callvix-v3b].cv3b-has-sticky { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
-[data-callvix-v3b].cv3b-has-sticky body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
-
-/* ============ Breakpoints ============ */
-@media (min-width: 1024px) and (max-width: 1239px) {
-  [data-callvix-v3b] .cv3b-h1 { font-size: 48px; }
-  [data-callvix-v3b] .cv3b-hero__grid { gap: 72px; }
-  [data-callvix-v3b] .cv3b-addons__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-callvix-v3b] .cv3b-rail { gap: 12px 20px; }
-  [data-callvix-v3b] .cv3b-rail li { font-size: 14px; gap: 10px; }
-  [data-callvix-v3b] .cv3b-feed { bottom: -84px; }   /* the photo is shorter here: hang the card lower so it clears the chin */
+/* ---- D2 parts (13 Dec 2026): booking row, office record, call-instruction sheet, add-ons inside the price card ---- */
+.hero .copy{display:flex;flex-direction:column}
+.hero .eyebrow{display:block}
+.hero .lede{display:block;color:#e4e9fb}
+.hero .lede{margin:0}
+.appt{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:#fff;color:var(--ink);border-radius:12px;border-left:5px solid #d9a400;padding:10px 14px;box-shadow:0 12px 30px rgba(4,10,35,.25);max-width:470px}
+.appt .cal__new{margin:0;grid-row:1}
+.appt__when{font-weight:800;font-size:16px;grid-row:1}
+.appt__what{grid-column:1/-1;font-size:15px;color:#2b3553;line-height:1.35}
+.appt__what b{color:var(--ink)}
+.copy .appt{margin-top:18px}
+.scene .appt{position:absolute;left:-28px;bottom:-30px;width:min(400px,88%)}
+.quote-mini{margin-top:26px}
+.quote-mini q{font-size:17px;line-height:1.45}
+.ex-stat{display:flex;align-items:baseline;gap:14px;margin-top:16px;max-width:36em}
+.ex-stat b{font:800 44px/1 var(--sans);color:var(--brand);letter-spacing:-.02em;flex:none}
+.ex-stat span{font-size:18px;color:var(--ink);font-weight:600;line-height:1.4}
+.record{background:#fff;border-radius:12px;box-shadow:0 16px 36px rgba(4,10,35,.16);overflow:hidden;max-width:470px;border:1px solid var(--line)}
+.record__head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 16px;background:#fff3c4;border-bottom:1px solid #ecd98a}
+.record__head b{font-size:17px;color:var(--ink)}
+.record dl{margin:0;padding:6px 16px 8px}
+.record .row{display:grid;grid-template-columns:6.2em 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #eef0f6;font-size:16px}
+.record .row:last-child{border-bottom:0}
+.record dt{color:var(--muted);font-weight:600}
+.record dd{margin:0;color:var(--ink)}
+.record .tag{display:block;color:var(--ok);font-weight:700;font-size:15px}
+.record__foot{margin:0;padding:11px 16px 14px;border-top:1px solid #dfe3ee;font-size:15px;color:#4a5361;background:#f8f9fc}
+h2.sec-label{font-family:var(--sans);letter-spacing:.07em;line-height:1.4}
+.proof h2.sec-label{color:#9fd8e3}
+.points{list-style:none;margin:22px 0 0;padding:0}
+.points li{padding:12px 0 12px 32px;border-top:1px solid var(--line);position:relative;font-size:18px;color:var(--ink)}
+.points li:last-child{border-bottom:1px solid var(--line)}
+.points li::before{content:"";position:absolute;left:2px;top:18px;width:18px;height:18px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E") center/14px no-repeat}
+.sheet{background:var(--paper);border:1px solid var(--paper-line);border-radius:10px;box-shadow:0 1px 0 var(--paper-line),0 16px 36px rgba(4,10,35,.14);color:var(--ink);max-width:520px}
+.sheet__head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;padding:14px 20px 12px;border-bottom:2px solid var(--paper-line)}
+.sheet__head b{font-size:19px}
+.sheet__head span{font-size:15px;color:#655e49}
+.sheet dl{margin:0;padding:4px 20px 6px}
+.sheet .row{display:grid;grid-template-columns:8.2em 1fr;gap:12px;padding:11px 0;border-bottom:1px dashed var(--paper-line);font-size:16px}
+.sheet .row:last-child{border-bottom:0}
+.sheet dt{font-weight:700;color:#655e49}
+.sheet dd{margin:0;line-height:1.45}
+.sheet__ok{margin:0;padding:12px 20px 16px;border-top:2px solid var(--paper-line);font-weight:700;color:var(--ok);font-size:16px}
+.setup .cols{align-items:start}
+.included{margin-top:16px;font-size:16px}
+.included b{color:#fff}
+.book-qual{margin-top:18px;font-size:16px;color:#c3cbea;max-width:30em}
+.progress span{font-size:13.5px}
+footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
+.addons--in{margin-top:16px;padding-top:14px;border-top:1px solid var(--brand-line)}
+.addons--in h3{color:#fff;font-size:17px;margin-bottom:4px}
+.addons--in table{font-size:15.5px}
+.addons--in td{border-top:1px solid var(--brand-line);padding:9px 0;color:#dfe5ff}
+.addons--in tr:first-child td{border-top:0}
+.addons--in td:first-child{color:#ffd77a;font-size:18px;width:72px}
+.bill .terms{margin-top:0}
+@media (min-width:900px){
+  .copy .appt{display:none}
 }
-@media (max-width: 1023px) {
-  [data-callvix-v3b] { --cv3b-section-y: 72px; }
-  [data-callvix-v3b] .cv3b-h1 { font-size: 50px; }
-  [data-callvix-v3b] .cv3b-h2 { font-size: 38px; }
-  [data-callvix-v3b] .cv3b-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
-  [data-callvix-v3b] .cv3b-hero__visual { justify-self: center; max-width: 520px; }
-  [data-callvix-v3b] .cv3b-feed { left: auto; right: -24px; }
-  [data-callvix-v3b] .cv3b-pricing { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
-  [data-callvix-v3b] .cv3b-track { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
-  [data-callvix-v3b] .cv3b-track::before { display: none; }
-  [data-callvix-v3b] .cv3b-start { grid-template-columns: minmax(0, 1fr); max-width: 640px; gap: 16px; }
-  [data-callvix-v3b] .cv3b-start__step:not(:last-child)::after { top: auto; bottom: -17px; right: auto; left: 49px; width: 0; height: 18px; border-top: 0; border-left: 2px dashed var(--cv3b-teal); }
-  [data-callvix-v3b] .cv3b-terms { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  [data-callvix-v3b] .cv3b-feed { left: -40px; }
-  [data-callvix-v3b] .cv3b-addons__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  [data-callvix-v3b] .cv3b-book__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "sched" "more"; row-gap: 28px; }
-  [data-callvix-v3b] .cv3b-scheduler { max-width: 640px; }
+@media (max-width:899px){
+  .scene .appt{display:none}
+  .quote-mini{display:none}
+  .eyebrow{font-size:16px}
+  .hero h1{margin:6px 0 10px}
+  .hero .lede{font-size:17px;line-height:1.5}
+  .copy .appt{max-width:none}
+  .cta{flex-wrap:nowrap;gap:6px 16px;margin-top:16px}
+  .cta .btn{width:auto;flex:1}
+  .cta-price{margin:0;flex:none}
+  .scene{border-radius:10px;overflow:hidden}
+  .scene img{aspect-ratio:5/4;object-position:40% 30%}
+  .ex-stat b{font-size:38px}
+  .ex-stat span{font-size:17px}
+  .sheet .row{grid-template-columns:1fr;gap:2px}
+  .record{max-width:none}
 }
-@media (max-width: 767px) {
-  [data-callvix-v3b] { --cv3b-gutter: 20px; --cv3b-section-y: 56px; }
-  [data-callvix-v3b] body { font-size: 16px; }
-  [data-callvix-v3b] .cv3b-header { position: static; }
-  [data-callvix-v3b] .cv3b-header__inner { min-height: 64px; padding-block: 8px; }
-  [data-callvix-v3b] .cv3b-header__logo img { width: 100px; }
-  [data-callvix-v3b] .cv3b-header .cv3b-btn { white-space: nowrap; padding-inline: 14px; }
-  [data-callvix-v3b] .cv3b-header__nav { display: none; }
-  [data-callvix-v3b] .cv3b-h1 { font-size: clamp(30px, 8.3vw, 36px); line-height: 1.08; }
-  [data-callvix-v3b] .cv3b-h2 { font-size: 31px; }
-  [data-callvix-v3b] .cv3b-lede { font-size: 17px; }
-  [data-callvix-v3b] .cv3b-hero { padding-top: 32px; }
-  [data-callvix-v3b] .cv3b-pill { font-size: 13px; }
-  [data-callvix-v3b] .cv3b-hero .cv3b-h1 { margin-top: 18px; }
-  [data-callvix-v3b] .cv3b-hero__sub { font-size: 17px; margin-top: 16px; }
-  [data-callvix-v3b] .cv3b-hero__cta { margin-top: 24px; align-items: stretch; }
-  [data-callvix-v3b] .cv3b-hero__cta .cv3b-btn { width: 100%; }
-  [data-callvix-v3b] .cv3b-hero__grid { gap: 36px; }
-  [data-callvix-v3b] .cv3b-hero__visual { max-width: none; }
-  [data-callvix-v3b] .cv3b-hero__img { aspect-ratio: 5 / 4; object-position: 50% 38%; border-radius: 16px; }
-  [data-callvix-v3b] .cv3b-hero__photo { --cv3b-frame-offset: 14px; --cv3b-frame-radius: 16px; }
-  [data-callvix-v3b] .cv3b-hero__frame { margin-bottom: 0; }
-  [data-callvix-v3b] .cv3b-feed { position: relative; left: auto; right: auto; bottom: auto; width: auto; margin: -36px 16px 0; }
-  [data-callvix-v3b] .cv3b-track { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
-  [data-callvix-v3b] .cv3b-track__step { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 16px; row-gap: 4px; }
-  [data-callvix-v3b] .cv3b-track__node { display: contents; }
-  [data-callvix-v3b] .cv3b-track__num { grid-row: 1 / span 3; }
-  [data-callvix-v3b] .cv3b-start__step { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 20px; }
-  [data-callvix-v3b] .cv3b-start__num { width: 40px; height: 40px; font-size: 16px; grid-row: 1 / span 2; }
-  [data-callvix-v3b] .cv3b-start__step .cv3b-h3 { margin-top: 7px; }
-  [data-callvix-v3b] .cv3b-start__step:not(:last-child)::after { left: 39px; }
-  [data-callvix-v3b] .cv3b-plan, [data-callvix-v3b] .cv3b-addons { padding: 26px 22px; }
-  [data-callvix-v3b] .cv3b-rail { margin-top: 36px; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 20px 24px; }
-  [data-callvix-v3b] .cv3b-proof { padding-block: 52px; }
-  [data-callvix-v3b] .cv3b-proof__card { grid-template-columns: minmax(0, 1fr); }
-  [data-callvix-v3b] .cv3b-proof__mark { grid-row: auto; width: 40px; height: 30px; margin-bottom: 8px; }
-  [data-callvix-v3b] .cv3b-proof__quote { font-size: 21px; line-height: 1.5; }
-  [data-callvix-v3b] .cv3b-head { margin-bottom: 28px; }
-  [data-callvix-v3b] .cv3b-strip__text { font-size: 20px; }
-  [data-callvix-v3b] .cv3b-strip__inner .cv3b-btn { width: 100%; }
-  [data-callvix-v3b] .cv3b-plan__num { font-size: 60px; }
-  [data-callvix-v3b] .cv3b-addons__list { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  [data-callvix-v3b] .cv3b-faq { grid-template-columns: minmax(0, 1fr); }
-  [data-callvix-v3b] .cv3b-head--center { text-align: left; }
-  [data-callvix-v3b] .cv3b-q__body { padding-right: 0; }
-  [data-callvix-v3b] .cv3b-scheduler { padding: 24px 20px; min-height: 0; }
-  [data-callvix-v3b] .cv3b-btn--block-sm { display: flex; width: 100%; }
-  [data-callvix-v3b] .cv3b-footer__inner { flex-direction: column; }
+@media (max-width:380px){
+  .eyebrow{display:block;font-size:15px}
+  .hero h1{font-size:32px;margin:4px 0 8px}
+  .hero .lede{font-size:16px}
+  .top .logo img{width:104px}
+  .top .btn{min-height:44px;padding:8px 11px;font-size:14.5px}
+  .top .wrap{gap:8px;padding:0 14px}
+  .cta{flex-wrap:wrap}
+  .cta .btn{width:100%;flex:none}
+  .cta-price{margin:0 auto}
 }
-@media (max-width: 374px) {
-  [data-callvix-v3b] { --cv3b-gutter: 16px; }
-  [data-callvix-v3b] .cv3b-header__logo img { width: 88px; }
-  [data-callvix-v3b] .cv3b-header .cv3b-btn { padding-inline: 12px; font-size: 14px; }
-  [data-callvix-v3b] .cv3b-hero { padding-top: 22px; }
-  [data-callvix-v3b] .cv3b-pill { display: none; }   /* the headline already says pest control; keeps the CTA on a 320×640 first screen */
-  [data-callvix-v3b] .cv3b-hero .cv3b-h1 { margin-top: 0; font-size: 29px; }
-  [data-callvix-v3b] .cv3b-hero__sub { font-size: 16px; margin-top: 12px; }
-  [data-callvix-v3b] .cv3b-hero__cta { margin-top: 18px; }
+/* phones: "See pricing" shows $399, per-call prices and all add-ons in one view (390x844) */
+@media (max-width:899px){
+  .pricing .sec-lede{display:none}
+  .pricing .bill{margin-top:16px}
+  .bill__main{padding:20px 18px}
+  .bill__main .amt{font-size:46px}
+  .bill__main p{font-size:16.5px;margin-top:8px}
+  .percall{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .percall div{padding:12px;font-size:14.5px;line-height:1.35}
+  .percall b{font-size:25px}
+  .addons--in{margin-top:12px;padding-top:10px}
+  .addons--in td{padding:7px 0;font-size:15px}
+  .addons--in td:first-child{width:62px;font-size:17px}
 }
-
-@media (min-width: 768px) and (max-width: 1023px) {
-  [data-callvix-v3b] .cv3b-hero__img { aspect-ratio: 4 / 3; object-position: 50% 38%; }
-  [data-callvix-v3b] .cv3b-hero__visual { max-width: 600px; }
-  [data-callvix-v3b] .cv3b-rail { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  /* card over the monitor on the right, clear of the face */
-  [data-callvix-v3b] .cv3b-feed { left: auto; right: -24px; bottom: -24px; }
+@media (max-width:360px){
+  .copy .appt{order:5;margin-top:14px}
+  .copy .cta{order:4}
 }
-
-/* Refinements (owner-approved 26 Oct): pest-control training strip, "What your office receives" card, staffing line */
-[data-callvix-v3b] .cv3b-trained { margin-top: 40px; padding: 22px 24px; border-radius: 16px; background: var(--cv3b-navy); color: var(--cv3b-paper); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 24px; align-items: center; }
-[data-callvix-v3b] .cv3b-trained__label { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cv3b-on-dark-accent); white-space: nowrap; }
-/* Plain icon list, not chips (8 Nov 2026: visitors tapped the pests like buttons) */
-[data-callvix-v3b] .cv3b-trained__list { display: flex; flex-wrap: wrap; gap: 10px 22px; }
-[data-callvix-v3b] .cv3b-trained__list li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
-[data-callvix-v3b] .cv3b-trained__note { grid-column: 1 / -1; max-width: none; font-size: 14px; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-handoff { margin-top: 28px; padding-top: 20px; border-top: 2px solid #C9D7E6; }
-[data-callvix-v3b] .cv3b-handoff__rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; }
-[data-callvix-v3b] .cv3b-handoff__rows li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-handoff__base { margin-top: 14px; max-width: none; font-size: 14px; font-weight: 600; color: var(--cv3b-ink); }
-[data-callvix-v3b] .cv3b-receipt__tag { white-space: nowrap; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-[data-callvix-v3b] .cv3b-receipt__tag--booked { background: var(--cv3b-cyan); color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-receipt__tag--follow { background: var(--cv3b-tint); color: #075E63; }
-[data-callvix-v3b] .cv3b-receipt__tag--passed { background: var(--cv3b-navy); color: var(--cv3b-paper); }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-trained { grid-template-columns: minmax(0, 1fr); padding: 20px; }
-  [data-callvix-v3b] .cv3b-trained__label { white-space: normal; }
-  [data-callvix-v3b] .cv3b-receipt__tag { flex: none; }
-}
-
-/* Pest line icons on the training chips (owner-approved 26 Oct; six reused from round 4, paw and calendar drawn to match) */
-[data-callvix-v3b] .cv3b-trained__ico { width: 22px; height: 22px; flex: none; color: var(--cv3b-on-dark-accent); }
-
-/* Phones (owner brief 26 Oct): one column for every list, tighter vertical rhythm. Wording unchanged. */
-@media (max-width: 600px) {
-  [data-callvix-v3b] { --cv3b-section-y: 44px; }
-  [data-callvix-v3b] body { line-height: 1.5; }
-  [data-callvix-v3b] .cv3b-lede, [data-callvix-v3b] .cv3b-hero__sub { line-height: 1.5; }
-  [data-callvix-v3b] .cv3b-h2 { font-size: 29px; }
-  [data-callvix-v3b] .cv3b-head { margin-bottom: 22px; }
-  [data-callvix-v3b] .cv3b-kicker { margin-bottom: 10px; }
-  [data-callvix-v3b] .cv3b-lede { margin-top: 12px; }
-
-  /* Hero */
-  [data-callvix-v3b] .cv3b-hero { padding-top: 24px; }
-  [data-callvix-v3b] .cv3b-hero__grid { gap: 24px; }
-  [data-callvix-v3b] .cv3b-rail { margin-top: 24px; padding-block: 16px 18px; gap: 8px; }
-
-
-  /* Proof */
-  [data-callvix-v3b] .cv3b-proof { padding-block: 40px; }
-  [data-callvix-v3b] .cv3b-proof__quote { font-size: 20px; line-height: 1.45; }
-  [data-callvix-v3b] .cv3b-proof__by { margin-top: 20px; }
-
-  /* How it works: outcome tags stacked, one per row, tag then its description at full width */
-  [data-callvix-v3b] .cv3b-track { row-gap: 18px; }
-  /* step labels stay on one line from 360px: smaller number badge, slightly tighter label tracking */
-  [data-callvix-v3b] .cv3b-track__step { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; }
-  [data-callvix-v3b] .cv3b-track__num { width: 44px; height: 44px; border-radius: 13px; }
-  [data-callvix-v3b] .cv3b-track__num .cv3b-ico { width: 22px; height: 22px; }
-  [data-callvix-v3b] .cv3b-track__label { letter-spacing: 0.02em; }
-  [data-callvix-v3b] .cv3b-handoff { margin-top: 24px; padding-top: 4px; }
-  [data-callvix-v3b] .cv3b-handoff__rows { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  [data-callvix-v3b] .cv3b-handoff__rows li { gap: 6px; padding-block: 10px; border-bottom: 1px solid var(--cv3b-line); }
-  [data-callvix-v3b] .cv3b-handoff__base { margin-top: 12px; }
-  [data-callvix-v3b] .cv3b-trained { margin-top: 24px; padding: 16px; gap: 10px; }
-  [data-callvix-v3b] .cv3b-trained__list { gap: 8px 16px; }
-  [data-callvix-v3b] .cv3b-trained__list li { gap: 6px; font-size: 13.5px; }
-  [data-callvix-v3b] .cv3b-trained__ico { width: 20px; height: 20px; }
-
-  /* Getting started: reassurances as a plain tick list */
-  [data-callvix-v3b] .cv3b-start { gap: 12px; }
-  [data-callvix-v3b] .cv3b-start__step { padding: 16px; }
-  [data-callvix-v3b] .cv3b-start__step p { margin-top: 6px; }
-  [data-callvix-v3b] .cv3b-start__step:not(:last-child)::after { bottom: -13px; height: 14px; left: 35px; }
-  [data-callvix-v3b] .cv3b-assure { margin-top: 22px; flex-direction: column; flex-wrap: nowrap; gap: 10px; }
-  [data-callvix-v3b] .cv3b-assure li { display: flex; align-items: flex-start; gap: 10px; padding: 0; border-radius: 0; background: none; color: var(--cv3b-ink); font-size: 15px; line-height: 1.45; }
-  [data-callvix-v3b] .cv3b-assure .cv3b-ico { width: 18px; height: 18px; margin-top: 2px; color: var(--cv3b-teal); }
-
-  /* Strip */
-  [data-callvix-v3b] .cv3b-strip__inner { padding-block: 18px; gap: 12px; }
-
-  /* Pricing: add-on name and price on one line (price right-aligned), description underneath at full width */
-  [data-callvix-v3b] .cv3b-pricing { gap: 16px; }
-  [data-callvix-v3b] .cv3b-pricing__main, [data-callvix-v3b] .cv3b-pricing__side { gap: 16px; }
-  [data-callvix-v3b] .cv3b-plan { padding: 20px 18px; }
-  [data-callvix-v3b] .cv3b-plan__list { margin-top: 16px; gap: 8px; }
-  [data-callvix-v3b] .cv3b-plan__terms { margin-top: 18px; padding-top: 14px; }
-  [data-callvix-v3b] .cv3b-addons { padding: 20px 18px; }
-  [data-callvix-v3b] .cv3b-addons__list { margin-top: 6px; }
-  [data-callvix-v3b] .cv3b-addons__list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: baseline; padding: 12px 0; }
-  [data-callvix-v3b] .cv3b-addons__list li:last-child { padding-bottom: 2px; }
-  [data-callvix-v3b] .cv3b-addons__text { display: contents; }
-  [data-callvix-v3b] .cv3b-addons__name { grid-column: 1; grid-row: 1; }
-  [data-callvix-v3b] .cv3b-addons__price { grid-column: 2; grid-row: 1; text-align: right; font-size: 16px; }
-  [data-callvix-v3b] .cv3b-addons__desc { grid-column: 1 / -1; grid-row: 2; }
-  [data-callvix-v3b] .cv3b-terms { padding-top: 18px; gap: 14px; }
-
-  /* FAQ (each question stays a 56px+ tap target) */
-  [data-callvix-v3b] .cv3b-q__summary { min-height: 56px; padding: 14px 0; font-size: 16px; }
-  [data-callvix-v3b] .cv3b-q__body { padding-bottom: 18px; }
-
-  /* Booking */
-  [data-callvix-v3b] .cv3b-book__grid { row-gap: 22px; }
-  [data-callvix-v3b] .cv3b-book__gets { margin-top: 14px; gap: 8px; }
-  [data-callvix-v3b] .cv3b-next { margin-top: 18px; gap: 6px; }
-  [data-callvix-v3b] .cv3b-book__qualifier { margin-top: 18px; }
-  [data-callvix-v3b] .cv3b-scheduler { padding: 20px 18px; gap: 14px; }
-
-  /* Footer */
-  [data-callvix-v3b] .cv3b-footer { padding-block: 24px; }
-  [data-callvix-v3b] .cv3b-footer__inner { gap: 16px; }
-}
-
-/* Explainer video (LP_VIDEO on, owner brief 26 Oct): phone sizing */
-@media (max-width: 600px) {
-  [data-callvix-v3b] .cv3b-video { margin-top: 32px; }
-  [data-callvix-v3b] .cv3b-video__title { font-size: 19px; margin-bottom: 12px; }
-  [data-callvix-v3b] .cv3b-video__frame { border-radius: 12px; }
-  [data-callvix-v3b] .cv3b-video__play { gap: 10px; padding: 6px 18px 6px 6px; font-size: 16px; }
-  [data-callvix-v3b] .cv3b-video__play-icon { width: 44px; height: 44px; }
-}
-
-/* ============ Live booking flow (27 Oct 2026): lead form + calendar page ============ */
-/* Lead form (replaces the review scheduler stub in the same card) */
-[data-callvix-v3b] .cv3b-lead { gap: 18px; scroll-margin-top: 96px; }
-[data-callvix-v3b] .cv3b-lead .cv3b-form { gap: 16px; }
-[data-callvix-v3b] .cv3b-lead .cv3b-scheduler__action { margin-top: 4px; }
-[data-callvix-v3b] .cv3b-hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-[data-callvix-v3b] .cv3b-consent { font-size: 14px; line-height: 1.5; color: var(--cv3b-muted); }
-/* Reassurance under the form button (closing copy, owner-approved 5 Nov 2026) */
-[data-callvix-v3b] .cv3b-reassure { font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--cv3b-ink); }
-[data-callvix-v3b] .cv3b-form__alert { padding: 12px 14px; border: 2px solid var(--cv3b-error); border-radius: 10px; color: var(--cv3b-error); font-size: 15px; font-weight: 600; }
-[data-callvix-v3b] .cv3b-btn[disabled] { cursor: progress; opacity: 0.85; transform: none; }
-
-/* Calendar page */
-[data-callvix-v3b] .cv3b-header--plain .cv3b-header__logo { margin-right: 0; }
-[data-callvix-v3b] .cv3b-schedule { padding-block: 48px 72px; background: var(--cv3b-grey); }
-[data-callvix-v3b] .cv3b-schedule__inner { max-width: calc(1040px + 2 * var(--cv3b-gutter)); }
-[data-callvix-v3b] .cv3b-next--progress { margin: 0 0 18px; }
-[data-callvix-v3b] .cv3b-next--progress li { color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-next--progress li.is-done .cv3b-next__n { background: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-next--progress li.is-current { color: var(--cv3b-ink); border-color: var(--cv3b-navy); }
-[data-callvix-v3b] .cv3b-schedule__title { font-size: 36px; font-weight: 800; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; max-width: 24ch; }
-[data-callvix-v3b] .cv3b-schedule__title:focus { outline: none; }
-/* Space is reserved before Calendly loads; Calendly's size messages then set the exact height, so the
-   calendar grows with its content and never scrolls inside the page. */
-[data-callvix-v3b] .cv3b-cal { position: relative; margin-top: 24px; height: 700px; border-radius: 16px; background: var(--cv3b-paper); border: 1px solid var(--cv3b-line); overflow: hidden; }
-[data-callvix-v3b] .cv3b-cal__frame, [data-callvix-v3b] .cv3b-cal__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
-[data-callvix-v3b] .cv3b-cal__status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--cv3b-muted); font-weight: 600; pointer-events: none; }
-[data-callvix-v3b] .cv3b-cal.is-ready .cv3b-cal__status { display: none; }
-[data-callvix-v3b] .cv3b-cal__fallback { margin-top: 14px; font-weight: 600; }
-[data-callvix-v3b] .cv3b-schedule__later { margin-top: 20px; font-size: 17px; color: var(--cv3b-ink); }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-schedule { padding-block: 28px 48px; }
-  [data-callvix-v3b] .cv3b-schedule__title { font-size: 26px; }
-  [data-callvix-v3b] .cv3b-cal { margin-top: 18px; height: 620px; border-radius: 12px; margin-inline: calc(-1 * var(--cv3b-gutter) + 8px); }
-}
-/* Calendar page from 768px (owner, 27 Oct): Calendly draws its own card, so ours goes; the steps, heading and
-   callback line are centred over it. Phones keep the framed box (Calendly fills it edge to edge there). */
-@media (min-width: 768px) {
-  [data-callvix-v3b] .cv3b-cal { margin-top: 4px; background: transparent; border: 0; border-radius: 0; }
-  [data-callvix-v3b] .cv3b-schedule__inner { text-align: center; }
-  [data-callvix-v3b] .cv3b-next--progress { justify-content: center; }
-  [data-callvix-v3b] .cv3b-schedule__title { margin-inline: auto; }
-}
-
-/* ---------------- trim preview (28 Oct 2026) ---------------- */
-[data-callvix-v3b] .cv3b-hero__quote { margin: 12px 0 0; padding-left: 14px; border-left: 3px solid var(--cv3b-cyan); max-width: 520px; }
-[data-callvix-v3b] .cv3b-hero__quote blockquote { margin: 0; font-size: 16px; line-height: 1.5; color: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-hero__quote figcaption { margin-top: 10px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; line-height: 1.35; color: var(--cv3b-on-dark); }
-[data-callvix-v3b] .cv3b-hero__quote figcaption img { flex: none; width: 32px; height: 32px; border-radius: 50%; background: #fff; }
-[data-callvix-v3b] .cv3b-hero__quote strong { color: var(--cv3b-paper); font-weight: 700; }
-[data-callvix-v3b] .cv3b-watch { padding-bottom: 0; }
-[data-callvix-v3b] .cv3b-watch .cv3b-video { max-width: 960px; margin-top: 0; }
-[data-callvix-v3b] .cv3b-watch__head { margin-bottom: 28px; }
-[data-callvix-v3b] .cv3b-watch__head .cv3b-lede { margin-inline: auto; }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-hero__quote { margin-top: 8px; }
-  [data-callvix-v3b] .cv3b-hero__quote blockquote { font-size: 15px; }
-  [data-callvix-v3b] .cv3b-watch__head { margin-bottom: 18px; }
-  [data-callvix-v3b] .cv3b-trained__list { gap: 8px 16px; }
-  [data-callvix-v3b] .cv3b-trained__list li { font-size: 13px; gap: 6px; }
-  [data-callvix-v3b] .cv3b-trained__ico { width: 18px; height: 18px; }
-  [data-callvix-v3b] .cv3b-start { gap: 0; }
-  [data-callvix-v3b] .cv3b-start__step { padding: 14px 0; border: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--cv3b-line); }
-  [data-callvix-v3b] .cv3b-start__step:last-child { border-bottom: 0; }
-  [data-callvix-v3b] .cv3b-start__step:not(:last-child)::after { display: none; }
-  [data-callvix-v3b] .cv3b-track__step p:last-child { margin-top: 4px; }
-  /* phones: the call card carries the hero visual on its own; the photo stays on tablets and desktop */
-  [data-callvix-v3b] .cv3b-hero__photo { display: none; }
-  [data-callvix-v3b] .cv3b-feed { margin: 0; }
-  [data-callvix-v3b] .cv3b-track__label { display: none; }
-}
-
-/* ---------------- extra booking points (28 Oct 2026) ---------------- */
-[data-callvix-v3b] .cv3b-proof__cta { max-width: 1000px; margin: 36px auto 0; padding-left: 96px; display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; }
-[data-callvix-v3b] .cv3b-proof__cta p { font-size: 18px; font-weight: 600; color: var(--cv3b-ink); }
-[data-callvix-v3b] .cv3b-video__end { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: rgba(11, 27, 63, 0.94); color: var(--cv3b-paper); }
-[data-callvix-v3b] .cv3b-video__end-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; text-wrap: balance; }
-[data-callvix-v3b] .cv3b-video__again { padding: 6px 10px; border: 0; background: none; color: var(--cv3b-on-dark); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-[data-callvix-v3b] .cv3b-video__again:hover { color: var(--cv3b-paper); }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-proof__cta { margin-top: 24px; padding-left: 0; flex-direction: column; align-items: stretch; text-align: left; }
-  [data-callvix-v3b] .cv3b-proof__cta p { font-size: 17px; }
-  [data-callvix-v3b] .cv3b-proof__cta .cv3b-btn { width: 100%; }
-  [data-callvix-v3b] .cv3b-video__end { gap: 8px; padding: 12px; }
-  [data-callvix-v3b] .cv3b-video__end-title { font-size: 17px; }
-  [data-callvix-v3b] .cv3b-video__end .cv3b-btn { padding-block: 10px; font-size: 15px; }
-  [data-callvix-v3b] .cv3b-video__again { font-size: 14px; padding: 2px 8px; }
-}
-
-/* ---------------- Why it matters → video (owner-approved version C, 29 Oct 2026) ----------------
-   Heading beside a large 78%, the three busy moments across, then "With Callvix Solutions" pointing down into the
-   video, whose heading picks the same call up ("Here's that call, answered by a real person"). */
-[data-callvix-v3b] .cv3b-why--problem { padding-bottom: 40px; }
-[data-callvix-v3b] .cv3b-why__top { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 64px; align-items: end; }
-[data-callvix-v3b] .cv3b-why__copy .cv3b-lede { max-width: 48ch; }
-[data-callvix-v3b] .cv3b-why__stat { display: flex; flex-direction: column; gap: 12px; max-width: none; padding-left: 28px; border-left: 4px solid var(--cv3b-cyan); }
-[data-callvix-v3b] .cv3b-why__stat-num { font-size: 88px; font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: var(--cv3b-teal); font-variant-numeric: tabular-nums; }
-[data-callvix-v3b] .cv3b-why__stat-text { font-size: 17px; font-weight: 600; line-height: 1.45; color: var(--cv3b-ink); max-width: 34ch; }
-[data-callvix-v3b] .cv3b-why__moments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
-[data-callvix-v3b] .cv3b-why__moment { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px; border-radius: 16px; background: var(--cv3b-paper); border: 1px solid var(--cv3b-line); font-size: 17px; font-weight: 600; line-height: 1.4; color: var(--cv3b-ink); }
-[data-callvix-v3b] .cv3b-why__icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--cv3b-grey); color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-why__icon .cv3b-ico { width: 21px; height: 21px; }
-[data-callvix-v3b] .cv3b-why__turn { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: none; margin-top: 36px; font-size: 17px; font-weight: 700; line-height: 1.4; text-align: center; text-wrap: balance; color: var(--cv3b-teal); }
-[data-callvix-v3b] .cv3b-why__turn .cv3b-ico { width: 22px; height: 22px; transform: rotate(90deg); }
-[data-callvix-v3b] .cv3b-watch__head .cv3b-lede { max-width: 52ch; }
-@media (max-width: 1023px) { [data-callvix-v3b] .cv3b-why__top { grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; } }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-why__moments { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 28px; }
-  [data-callvix-v3b] .cv3b-why__moment { flex-direction: row; align-items: center; padding: 14px 16px; font-size: 16px; }
-  [data-callvix-v3b] .cv3b-why__stat { padding-left: 18px; }
-  [data-callvix-v3b] .cv3b-why__stat-num { font-size: 64px; }
-  [data-callvix-v3b] .cv3b-why__turn { margin-top: 24px; }
-}
-
-/* ---------------- clarity pass (preview 29 Oct 2026) ---------------- */
-[data-callvix-v3b] .cv3b-scheduler__intro { margin-top: -6px; font-size: 16px; line-height: 1.5; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-why__stat-source { font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--cv3b-muted); }
-[data-callvix-v3b] .cv3b-terms > div:first-child { grid-column: 1 / -1; }
-
-/* ---------------- type and spacing fine-tune (owner-approved 31 Oct 2026; no copy or layout changes) ---------------- */
-
-/* 1. Headlines: slightly looser letter-spacing so heavy 800-weight words don't run together */
-[data-callvix-v3b] .cv3b-h1 { letter-spacing: -0.025em; }
-[data-callvix-v3b] .cv3b-h2 { letter-spacing: -0.024em; }
-[data-callvix-v3b] .cv3b-strip__text { letter-spacing: -0.012em; }
-[data-callvix-v3b] .cv3b-h3 { letter-spacing: -0.005em; }
-
-/* 2. Fine print and notes up from 14px to 15px */
-[data-callvix-v3b] .cv3b-trained__note,
-[data-callvix-v3b] .cv3b-addons__desc,
-[data-callvix-v3b] .cv3b-terms dd,
-[data-callvix-v3b] .cv3b-book__qualifier,
-[data-callvix-v3b] .cv3b-consent { font-size: 15px; line-height: 1.6; }
-[data-callvix-v3b] .cv3b-terms dt { font-size: 15px; }
-[data-callvix-v3b] .cv3b-terms dd { margin-top: 4px; }
-[data-callvix-v3b] .cv3b-assure li { font-size: 15px; }
-
-/* 3. Line length: the training note ran ~165 characters wide on desktop */
-[data-callvix-v3b] .cv3b-trained__note { max-width: 68ch; }
-
-/* 4. No one-word last lines in intros and body copy */
-[data-callvix-v3b] .cv3b-lede,
-[data-callvix-v3b] .cv3b-hero__sub,
-[data-callvix-v3b] main p { text-wrap: pretty; }
-
-/* 5. A little more room between a section's heading block and its content */
-[data-callvix-v3b] .cv3b-head { margin-bottom: 52px; }
-
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-h1 { letter-spacing: -0.022em; }
-}
-/* 6. Phone: sections had 44px top/bottom and 22px under headings; give them more air */
-@media (max-width: 600px) {
-  [data-callvix-v3b] { --cv3b-section-y: 56px; }
-  [data-callvix-v3b] .cv3b-h2 { font-size: 29px; letter-spacing: -0.018em; }
-  [data-callvix-v3b] .cv3b-head { margin-bottom: 30px; }
-  [data-callvix-v3b] main p { line-height: 1.6; }
-}
-
-/* ---------------- phone pricing link (31 Oct 2026) ----------------
-   The header menu (How it works / Pricing / FAQ) is hidden below 768px, so phones get a "View pricing" link under the hero CTA. */
-[data-callvix-v3b] .cv3b-hero__pricing { display: none; }
-@media (max-width: 767px) {
-  [data-callvix-v3b] .cv3b-hero__pricing { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: -4px; color: var(--cv3b-on-dark-accent); font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  [data-callvix-v3b] .cv3b-hero__pricing .cv3b-ico { width: 18px; height: 18px; transform: rotate(90deg); }
-}
-
-/* ---------------- calendar page: booked state (owner-approved 31 Oct 2026) ---------------- */
-[data-callvix-v3b] .cv3b-booked { margin: 24px auto 0; max-width: 560px; padding: 32px 32px 28px; border-radius: 16px; background: var(--cv3b-paper); border: 1px solid var(--cv3b-line); text-align: center; }
-[data-callvix-v3b] .cv3b-booked__icon { display: block; width: 48px; height: 48px; margin: 0 auto 14px; color: var(--cv3b-teal); stroke-width: 1.8; }
-[data-callvix-v3b] .cv3b-booked__lead { font-size: 18px; font-weight: 600; line-height: 1.5; color: var(--cv3b-ink); text-wrap: pretty; }
-[data-callvix-v3b] .cv3b-booked__note { margin-top: 10px; font-size: 16px; line-height: 1.55; color: var(--cv3b-muted); text-wrap: pretty; }
-@media (max-width: 767px) { [data-callvix-v3b] .cv3b-booked { margin-top: 18px; padding: 24px 20px; } }
-
-/* Interaction fixes (owner-approved 12 Nov 2026). Short screens (a phone held sideways): the header scrolls away
-   instead of staying pinned, so the form and keyboard keep the screen. Email typo hint under the email field. */
-@media (max-height: 500px) {
-  [data-callvix-v3b] .cv3b-header { position: static; }
-  [data-callvix-v3b] section[id] { scroll-margin-top: 0; }
-  [data-callvix-v3b] .cv3b-lead { scroll-margin-top: 12px; }
-}
-[data-callvix-v3b] .cv3b-field__hint { font-size: 15px; line-height: 1.4; color: var(--cv3b-ink); }
-[data-callvix-v3b] .cv3b-field__hint-use { display: inline; min-height: 44px; padding: 10px 2px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--cv3b-teal); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; overflow-wrap: anywhere; }
 </style>
-<script src="/pest-control-answering-service/assets/cv3b.js?v=20261112a" defer></script>
+<script src="/pest-control-answering-service/assets/cv3b.js?v=20261213b" defer></script>
 </head>
 <body id="top">
 <svg class="cv3b-sprite" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a12 12 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
-  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.2 6.2a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.3"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9l-5 4z"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.5 3v5.5c0 4.5-3.2 7.6-7.5 8.5-4.3-.9-7.5-4-7.5-8.5V6.5z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></symbol>
-  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17" r="1.8"/><circle cx="17" cy="17" r="1.8"/></symbol>
-  <symbol id="i-busy" viewBox="0 0 24 24"><path d="M6.6 3.5h2.6l1.4 4-2 1.3a12 12 0 0 0 6.6 6.6l1.3-2 4 1.4v2.6a2 2 0 0 1-2.2 2A17 17 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/><path d="M15 3.5h5.5M15 7h4"/></symbol>
-  <symbol id="i-vm" viewBox="0 0 24 24"><circle cx="7" cy="12" r="3.5"/><circle cx="17" cy="12" r="3.5"/><path d="M7 15.5h10"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></symbol>
-  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4 6.5l1 1 1.8-2M4 12l1 1 1.8-2M4 17.5l1 1 1.8-2"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3.5 11.5l17-7-7 17-2.5-7.5z"/></symbol>
-  <symbol id="i-p-ant" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="14" r="2.6"/><ellipse cx="13" cy="15" rx="2.8" ry="2.2"/><ellipse cx="22" cy="16" rx="5.2" ry="3.8"/><path d="M12 17l-3 6M13.5 17.4l-.5 6.4M15 17l3.5 5.6M12 13l-3-4.5M14 13l1-5M5.6 11.8C5 8.5 3.8 7 2 6.6M7.8 11.6C8.6 8.4 10 7.2 11.6 6.8"/></g></symbol>
-  <symbol id="i-p-termite" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="7" cy="16" rx="3.2" ry="2.6"/><path d="M4.5 14L2 11.5M4.4 18L2 20.5"/><ellipse cx="19.5" cy="16" rx="9" ry="3.6"/><path d="M15 12.6v6.8M19 12.4v7.2M23 12.8v6.4M14 19.4l-2 4.2M18 19.6l-.5 4.4M22 19.4l2 4.2M14 12.6l-2-4.2M18 12.4l-.5-4.4M22 12.6l2-4.2"/></g></symbol>
-  <symbol id="i-p-bedbug" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="16" cy="18.5" rx="7.5" ry="8.5"/><ellipse cx="16" cy="8.2" rx="3.4" ry="2.2"/><path d="M9.2 15.5h13.6M8.8 19.5h14.4M9.6 23.5h12.8M8.6 14l-4-2.5M8.4 19.5H3.5M9.2 24.5l-4 2.5M23.4 14l4-2.5M23.6 19.5h4.9M22.8 24.5l4 2.5M14.5 6.4L13 3.5M17.5 6.4L19 3.5"/></g></symbol>
-  <symbol id="i-p-mouse" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c0-5 4.5-8.5 10.5-8.5S25 15 25 20.5c0 .8-.6 1.5-1.5 1.5H6c-1.1 0-2-.9-2-2z"/><circle cx="10" cy="11.5" r="3.2"/><path d="M25 20.5c3 0 4.5 1.8 4 4.2-.4 1.8-2.4 2.6-4.4 2.3"/><path d="M4.2 19.5H2.5"/></g><circle cx="7.5" cy="17" r="1" fill="currentColor"/></symbol>
-  <symbol id="i-p-wasp" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="17" r="2.4"/><ellipse cx="11" cy="17" rx="2.6" ry="2.2"/><ellipse cx="20" cy="18" rx="6.5" ry="3.6"/><path d="M18 14.6v6.8M21.5 14.5v7M26.5 18h2.7"/><ellipse cx="11.5" cy="10" rx="4.4" ry="2.2" transform="rotate(-24 11.5 10)"/><ellipse cx="16" cy="11" rx="3.6" ry="1.8" transform="rotate(-8 16 11)"/><path d="M10 19.5l-1.5 4M12.5 19.4l1 4"/></g></symbol>
-  <symbol id="i-p-mosquito" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.5" cy="15.5" r="2"/><ellipse cx="17" cy="17" rx="7" ry="1.9" transform="rotate(6 17 17)"/><path d="M6.8 15L2 12"/><ellipse cx="14" cy="11" rx="4.2" ry="1.9" transform="rotate(-32 14 11)"/><ellipse cx="19" cy="11.5" rx="3.6" ry="1.6" transform="rotate(18 19 11.5)"/><path d="M13 18.5l-3 8M16 18.8l-1 8.6M19 18.8l3 8"/></g></symbol>
-  <symbol id="i-p-paw" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17.5c-3.6 0-7 3.6-7 6.6 0 2 1.6 3 3.4 3 1.4 0 2.4-.8 3.6-.8s2.2.8 3.6.8c1.8 0 3.4-1 3.4-3 0-3-3.4-6.6-7-6.6z"/><ellipse cx="7.2" cy="15" rx="2.3" ry="2.9" transform="rotate(-18 7.2 15)"/><ellipse cx="12.4" cy="9.4" rx="2.3" ry="3" transform="rotate(-6 12.4 9.4)"/><ellipse cx="19.6" cy="9.4" rx="2.3" ry="3" transform="rotate(6 19.6 9.4)"/><ellipse cx="24.8" cy="15" rx="2.3" ry="2.9" transform="rotate(18 24.8 15)"/></g></symbol>
-  <symbol id="i-p-repeat" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6.5" width="24" height="21" rx="3"/><path d="M4 12.5h24M10.5 4v5M21.5 4v5"/><path d="M20.5 18.2a4.6 4.6 0 0 0-8.4-1.4M11.5 20.8a4.6 4.6 0 0 0 8.4 1.4"/><path d="M11.6 14.6v2.6h2.6M20.4 24.4v-2.6h-2.6"/></g></symbol>
-  <symbol id="i-quote" viewBox="0 0 48 36"><path d="M0 36V21.6C0 9.6 6.4 2.4 18 0l2.4 4.8C13.6 7 10.4 11 10 16.8h9.2V36H0zm26.8 0V21.6c0-12 6.4-19.2 18-21.6L47.2 4.8C40.4 7 37.2 11 36.8 16.8H46V36H26.8z"/></symbol>
 </svg>
-
-<a class="cv3b-skip" href="#main">Skip to content</a>
-
-<header class="cv3b-header">
-  <div class="cv3b-wrap cv3b-header__inner">
-    <a class="cv3b-header__logo" href="#top"><img src="/pest-control-answering-service/assets/cv3b-logo.webp" width="124" height="42" alt="Callvix Solutions"></a>
-    <nav class="cv3b-header__nav" aria-label="Page sections">
-      <a class="cv3b-header__link" href="#how-it-works">How it works</a>
-      <a class="cv3b-header__link" href="#pricing">Pricing</a>
-      <a class="cv3b-header__link" href="#faq">FAQ</a>
-    </nav>
-    <a class="cv3b-btn cv3b-btn--sm" href="#book" data-cv3b-book data-cta="header">Book a call</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top cv3b-header">
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="/pest-control-answering-service/assets/cv3b-logo-white.webp" width="234" height="80" alt="Callvix Solutions"></a>
+    <nav aria-label="Page sections"><a class="nav-link" href="#example">One call</a><a class="nav-link" href="#setup">Your rules</a><a class="nav-link" href="#pricing">Pricing</a><a class="btn btn--book" href="#book" data-cv3b-book data-cta="header">Book a 20-minute call</a></nav>
   </div>
 </header>
-
 <main id="main" tabindex="-1">
-
-  <!-- 1. Hero: is this for my business? -->
-  <section class="cv3b-hero" aria-labelledby="cv3b-hero-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-hero__grid">
-        <div class="cv3b-hero__copy">
-          <p class="cv3b-pill"><span class="cv3b-pill__dot" aria-hidden="true"></span>Answering service for pest control companies</p>
-          <h1 class="cv3b-h1" id="cv3b-hero-title"><span class="cv3b-h1__line">Pest control calls, answered by real people.</span> <span class="cv3b-h1__accent"><span class="cv3b-keep">Appointments booked</span> by your rules.</span></h1>
-          <p class="cv3b-hero__sub">We answer in your company’s name, take the caller’s details and book eligible jobs into the slots you approve, so your team can stay on the job.</p>
-          <div class="cv3b-hero__cta">
-            <a class="cv3b-btn cv3b-btn--lg" id="cv3b-hero-cta" href="#book" data-cv3b-book data-cta="hero">Book a 20-minute call<svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-            <p class="cv3b-hero__micro">20 minutes. You’ll get a call plan and your estimated monthly cost.</p>
-            <a class="cv3b-hero__pricing" href="#pricing">View pricing<svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-            <figure class="cv3b-hero__quote">
-              <blockquote>“Their team answers our calls professionally, follows our booking rules… Setup was straightforward.”</blockquote>
-              <figcaption><img src="/pest-control-answering-service/assets/cv3b-pestmaster-mark.webp" width="32" height="32" alt=""><span><strong>Omar Abouhussein</strong>, Owner, PestMaster of Naperville &amp; Wheaton, IL</span></figcaption>
-            </figure>
-          </div>
-        </div>
-        <figure class="cv3b-hero__visual">
-          <div class="cv3b-hero__frame">
-            <span class="cv3b-hero__photo"><picture><source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source type="image/webp" srcset="/pest-control-answering-service/assets/cv3b-hero-phone-call.webp"><img class="cv3b-hero__img" src="/pest-control-answering-service/assets/cv3b-hero-phone-call.jpg" width="864" height="1080" alt="A smiling man in glasses talks on a desk phone in an office." fetchpriority="high"></picture></span>
-            <div class="cv3b-feed" role="group" aria-labelledby="cv3b-feed-label">
-              <p class="cv3b-feed__label" id="cv3b-feed-label"><span class="cv3b-feed__dot" aria-hidden="true"></span>Answering for Oak Valley Pest Control</p>
-              <ol class="cv3b-feed__list" role="list">
-                <li class="cv3b-feed__item"><span class="cv3b-feed__icon" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-phone"/></svg></span><span><b>Caller</b> Scratching in the kitchen wall</span></li>
-                <li class="cv3b-feed__item"><span class="cv3b-feed__icon cv3b-feed__icon--ok" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-cal"/></svg></span><span><b>Appointment booked</b> Tue 10am–12pm, an approved slot</span></li>
-                <li class="cv3b-feed__item"><span class="cv3b-feed__icon" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-msg"/></svg></span><span><b>Your office</b> Details sent by text or email</span></li>
-              </ol>
-            </div>
-          </div>
-        </figure>
+<section class="hero" aria-labelledby="cv3b-hero-title">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">Live answering for U.S. pest control companies</p>
+      <h1 id="cv3b-hero-title">Stay on the job. <span>We’ll take the call.</span></h1>
+      <p class="lede">When you or your office can’t pick up, a real person answers in your company’s name and books jobs that fit your rules into times you’ve approved.</p>
+      <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
+      <div class="cta"><a class="btn btn--book" id="cv3b-hero-cta" href="#book" data-cv3b-book data-cta="hero">Book a 20-minute call</a><a class="cta-price" href="#pricing">See pricing</a></div>
+      <blockquote class="quote-mini"><q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes.</q><cite><b>Omar Abouhussein</b>, Owner, PestMaster of Naperville &amp; Wheaton, IL</cite></blockquote>
+    </div>
+    <figure class="scene">
+      <img src="/pest-control-answering-service/assets/cv3b-tech-640.webp" srcset="/pest-control-answering-service/assets/cv3b-tech-480.webp 480w, /pest-control-answering-service/assets/cv3b-tech-640.webp 640w" sizes="(max-width: 899px) calc(100vw - 40px), 540px" width="640" height="427" decoding="async" alt="A pest control technician pauses a treatment outside a house to answer his phone.">
+      <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
+    </figure>
+  </div>
+</section>
+<section class="example on-light" id="example" aria-labelledby="ex-h">
+  <div class="wrap">
+    <div>
+      <p class="sec-label">One call, start to finish</p>
+      <h2 class="sec-title" id="ex-h">From “I’ve got ants” to a booked visit.</h2>
+      <p class="ex-stat"><b>78%</b><span>of surveyed U.S. consumers said an unanswered call had led them to take their business elsewhere.</span></p>
+      <ol class="steps">
+        <li><h3>Dana calls about ants in her kitchen</h3><p>“There are ants all over the counter. Can someone come out this week?” A real person answers in your company’s name.</p></li>
+        <li><h3>We check it against your rules</h3><p>Is 1418 Maple Ct in your service area? Is it a job you’ve said we can book? Is one of your approved slots open?</p></li>
+        <li><h3>We book a time you’ve approved</h3><p>Dana takes your Tuesday 9–11 am slot while she’s still on the phone. If no approved slot is open, we send your office a callback request instead.</p></li>
+      </ol>
+    </div>
+    <div class="outcomes">
+      <p class="sec-label cal-label">What your office receives</p>
+      <div class="record">
+        <div class="record__head"><span class="cal__new">New booking</span><b>Tuesday 9–11 am</b></div>
+        <dl>
+          <div class="row"><dt>Job</dt><dd>General pest visit, ants in the kitchen</dd></div>
+          <div class="row"><dt>Caller</dt><dd>Dana Ruiz</dd></div>
+          <div class="row"><dt>Phone</dt><dd>(217) 555-0142</dd></div>
+          <div class="row"><dt>Address</dt><dd>1418 Maple Ct <span class="tag">✓ In your service area</span></dd></div>
+          <div class="row"><dt>Slot</dt><dd>One of your approved Tuesday slots</dd></div>
+        </dl>
+        <p class="record__foot">Sent to your office by text or email, or right in your CRM.</p>
       </div>
-      <ul class="cv3b-rail" role="list">
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-tag"/></svg><span><b>$399/month</b> + $2.99 per answered call</span></li>
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span><b>9 consecutive hours, Mon–Fri</b>, your window, your time zone</span></li>
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span><b>Month-to-month</b> · No long-term contract · No setup fee</span></li>
+    </div>
+  </div>
+</section>
+<section class="proof" id="proof" aria-labelledby="proof-h">
+  <div class="wrap">
+    <h2 class="sec-label" id="proof-h">From a pest control owner we answer for</h2>
+    <figure class="proof-quote">
+      <blockquote>Callvix Solutions took the time to understand how we run our business. Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes. Setup was straightforward, and they’ve been easy to work with.</blockquote>
+      <figcaption><img src="/pest-control-answering-service/assets/cv3b-pestmaster-mark.webp" width="56" height="56" alt="PestMaster logo"><span><b>Omar Abouhussein</b>Owner, PestMaster of Naperville &amp; Wheaton, IL</span></figcaption>
+    </figure>
+    <div id="cv3b-video-slot"></div>
+    <p class="proof-cta"><a class="btn btn--book" href="#book" data-cv3b-book data-cta="after_proof">Book a 20-minute call</a></p>
+  </div>
+</section>
+<section class="setup on-light" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <p class="sec-label">Your number. Your rules.</p>
+    <h2 class="sec-title" id="setup-h">You approve every instruction before we answer a call.</h2>
+    <div class="cols">
+      <ul class="points">
+        <li>Keep your business number. Forward calls to us, and stop forwarding any time.</li>
+        <li>Your office can answer first and send us the overflow, or send us every call.</li>
+        <li>Nine weekday hours in a window you choose, in your time zone. Add up to four adjacent weekday hours or agreed weekend hours if you need them.</li>
+        <li>Anything not on your instructions goes to your team.</li>
       </ul>
+      <div class="sheet">
+        <div class="sheet__head"><b>Call instructions</b><span>Oak Valley Pest Control</span></div>
+        <dl>
+          <div class="row"><dt>Greeting</dt><dd>“Thanks for calling Oak Valley Pest Control, this is Jordan. How can I help?”</dd></div>
+          <div class="row"><dt>Service area</dt><dd>ZIP codes 62704, 62707, 62711 and 62712</dd></div>
+          <div class="row"><dt>Jobs we book</dt><dd>General pest, ants, spiders and rodent inspections, into your Tuesday and Thursday 9–11 am and 1–3 pm slots</dd></div>
+          <div class="row"><dt>Always to your team</dt><dd>Pest identification, treatment or safety questions, termite and bed bug jobs</dd></div>
+          <div class="row"><dt>Urgent calls</dt><dd>Stinging insects near a door: call Mike, then text the office</dd></div>
+        </dl>
+        <p class="sheet__ok">✓ Approved by Mike, owner, before the first call</p>
+      </div>
     </div>
-  </section>
-
-  <!-- 2. Problem and value: what problem does it solve, what value would I get? -->
-  <section class="cv3b-section cv3b-section--grey cv3b-why--problem" id="problem" aria-labelledby="cv3b-problem-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-why__top">
-        <div class="cv3b-why__copy">
-          <p class="cv3b-kicker">Why it matters</p>
-          <h2 class="cv3b-h2" id="cv3b-problem-title">When your team is busy, new callers still need an answer.</h2>
-          <p class="cv3b-lede">You work hard to bring inquiries to your business. When a caller cannot get help, that opportunity may go elsewhere.</p>
+  </div>
+</section>
+<section class="pricing on-light" id="pricing" aria-labelledby="pricing-h">
+  <div class="wrap">
+    <h2 class="sec-title" id="pricing-h">What it costs</h2>
+    <p class="sec-lede">One monthly fee for your coverage window, a charge for each billable call, and add-ons only if you want them.</p>
+    <div class="bill">
+      <div class="bill__main">
+        <p class="amt">$399 <small>a month</small></p>
+        <p>Answering for nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone.</p>
+        <div class="percall">
+          <div><b>$2.99</b>per billable inbound call we answer</div>
+          <div><b>$0.99</b>per outbound call where someone answers or we leave a voicemail</div>
         </div>
-        <p class="cv3b-why__stat"><span class="cv3b-why__stat-num">78%</span><span class="cv3b-why__stat-text">of surveyed U.S. consumers said an unanswered call had led them to take their business elsewhere.</span><span class="cv3b-why__stat-source">Source: CallRail, 2025 survey of 1,000 U.S. consumers.</span></p>
-      </div>
-      <ol class="cv3b-why__moments" role="list" aria-label="Three busy moments">
-        <li class="cv3b-why__moment"><span class="cv3b-why__icon" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-truck"/></svg></span><span>Your technicians are on a job.</span></li>
-        <li class="cv3b-why__moment"><span class="cv3b-why__icon" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-busy"/></svg></span><span>Your office is already helping another caller.</span></li>
-        <li class="cv3b-why__moment"><span class="cv3b-why__icon" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-vm"/></svg></span><span>A new prospect reaches voicemail or waits for a callback.</span></li>
-      </ol>
-      <p class="cv3b-why__turn"><span>With Callvix Solutions, that caller gets a real person and a booked appointment.</span><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></p>
-    </div>
-  </section>
-
-  <!-- Video: its own white section, then the testimonial in the same white band -->
-  <section class="cv3b-section cv3b-watch" id="watch" aria-labelledby="cv3b-video-title">
-    <div class="cv3b-wrap" id="cv3b-video-slot"></div>
-  </section>
-
-  <!-- 3. Proof: why should I trust Callvix Solutions? Published testimonial, word for word from the live landing page -->
-  <section class="cv3b-proof" id="proof" aria-labelledby="cv3b-proof-label">
-    <div class="cv3b-wrap">
-      <figure class="cv3b-proof__card">
-        <svg class="cv3b-proof__mark" aria-hidden="true" focusable="false"><use href="#i-quote"/></svg>
-        <p class="cv3b-proof__label" id="cv3b-proof-label">From a pest control company we answer for</p>
-        <blockquote class="cv3b-proof__quote">Callvix Solutions took the time to understand how we run our business. Their team answers our calls professionally, <strong>follows our booking rules</strong>, and enters customer details and appointments accurately in FieldRoutes. <strong>Setup was straightforward</strong>, and they’ve been easy to work with.</blockquote>
-        <figcaption class="cv3b-proof__by"><img class="cv3b-proof__logo" src="/pest-control-answering-service/assets/cv3b-pestmaster-mark.webp" width="52" height="52" alt="PestMaster of Naperville &amp; Wheaton"><span><span class="cv3b-proof__name">Omar Abouhussein</span><span class="cv3b-proof__role">Owner, PestMaster of Naperville &amp; Wheaton, IL</span></span></figcaption>
-      </figure>
-      <div class="cv3b-proof__cta">
-        <p>See how this would work for your calls.</p>
-        <a class="cv3b-btn" href="#book" data-cv3b-book data-cta="after_proof">Book a 20-minute call<svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. Features and the one workflow: how does it work, what do I get? -->
-  <section class="cv3b-section cv3b-section--grey" id="how-it-works" aria-labelledby="cv3b-features-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-head">
-        <p class="cv3b-kicker">How it works</p>
-        <h2 class="cv3b-h2" id="cv3b-features-title">More than taking a message.</h2>
-        <p class="cv3b-lede">Each call follows one path, set up around how your business works.</p>
-      </div>
-      <ol class="cv3b-track" role="list">
-        <li class="cv3b-track__step">
-          <p class="cv3b-track__node"><span class="cv3b-track__num" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-phone"/></svg></span><span class="cv3b-track__label">Caller reaches Callvix Solutions</span></p>
-          <h3 class="cv3b-h3">Professional human answering</h3>
-          <p>Trained people who answer only for pest control companies, in your company’s name and with your approved greeting.</p>
-        </li>
-        <li class="cv3b-track__step">
-          <p class="cv3b-track__node"><span class="cv3b-track__num" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-list"/></svg></span><span class="cv3b-track__label">Relevant details checked</span></p>
-          <h3 class="cv3b-h3">Accurate information</h3>
-          <p>Caller details and service requests captured using the questions you approve.</p>
-        </li>
-        <li class="cv3b-track__step">
-          <p class="cv3b-track__node"><span class="cv3b-track__num" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-cal"/></svg></span><span class="cv3b-track__label">Approved appointment or escalation</span></p>
-          <h3 class="cv3b-h3">Appointment booking</h3>
-          <p>Eligible appointments booked within your service area and approved availability. Booking is part of the base service.</p>
-        </li>
-        <li class="cv3b-track__step">
-          <p class="cv3b-track__node"><span class="cv3b-track__num" aria-hidden="true"><svg class="cv3b-ico"><use href="#i-send"/></svg></span><span class="cv3b-track__label">Information shared with the office</span></p>
-          <h3 class="cv3b-h3">A clear handoff</h3>
-          <p>Your office gets the details needed to take the next step, plus a summary of the calls we handled.</p>
-        </li>
-      </ol>
-      <div class="cv3b-trained" aria-labelledby="cv3b-trained-label">
-        <p class="cv3b-trained__label" id="cv3b-trained-label">Trained on pest control calls</p>
-        <ul class="cv3b-trained__list" role="list"><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-ant"/></svg>Ants and carpenter ants</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-termite"/></svg>Termite swarmers</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-bedbug"/></svg>Bed bugs</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-mouse"/></svg>Rodents</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-wasp"/></svg>Wasps and hornets</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-mosquito"/></svg>Mosquitoes</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-paw"/></svg>Wildlife</li><li><svg class="cv3b-trained__ico" aria-hidden="true" focusable="false"><use href="#i-p-repeat"/></svg>One-time vs quarterly service</li></ul>
-        <p class="cv3b-trained__note">We use your service area, approved information, booking rules and escalation contacts. Pest identification, treatment advice and safety guidance stay with your team.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. Starting: how would it work without disrupting my team? -->
-  <section class="cv3b-section" id="getting-started" aria-labelledby="cv3b-start-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-head">
-        <p class="cv3b-kicker">Getting started</p>
-        <h2 class="cv3b-h2" id="cv3b-start-title">Start with the calls you need help with.</h2>
-        <p class="cv3b-lede">You don’t need to replace your receptionists or hand over every call. Start with overflow calls during the day, and add agreed evening or weekend coverage if your plan includes it.</p>
-      </div>
-      <ol class="cv3b-start" role="list">
-        <li class="cv3b-start__step"><span class="cv3b-start__num" aria-hidden="true">1</span><h3 class="cv3b-h3">Tell us how your business works.</h3><p>We learn your services, approved pricing, service area, booking rules and escalation contacts.</p></li>
-        <li class="cv3b-start__step"><span class="cv3b-start__num" aria-hidden="true">2</span><h3 class="cv3b-h3">Review the setup with us.</h3><p>We agree on the call-handling instructions and booking process, then run test calls with you before going live.</p></li>
-        <li class="cv3b-start__step"><span class="cv3b-start__num" aria-hidden="true">3</span><h3 class="cv3b-h3">Forward the agreed calls.</h3><p>Your daytime team and existing process can stay in place while we handle the agreed coverage.</p></li>
-      </ol>
-      <ul class="cv3b-assure" role="list">
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Your number stays yours</li>
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Nothing goes live until you’ve approved it</li>
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Month-to-month · No long-term contract · No setup fee</li>
-        <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Typically live 7–10 business days after we receive your details</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- CTA strip -->
-  <section class="cv3b-strip" aria-label="Book a call">
-    <div class="cv3b-wrap cv3b-strip__inner">
-      <p class="cv3b-strip__text">Don’t let the next caller reach voicemail.</p>
-      <a class="cv3b-btn" href="#book" data-cv3b-book data-cta="strip">Book a 20-minute call<svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
-    </div>
-  </section>
-
-  <!-- 6. Pricing: what does it cost? -->
-  <section class="cv3b-section cv3b-section--navy" id="pricing" aria-labelledby="cv3b-pricing-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-head cv3b-head--dark">
-        <p class="cv3b-kicker cv3b-kicker--dark">Pricing</p>
-        <h2 class="cv3b-h2" id="cv3b-pricing-title">Clear pricing. Per call, never per minute.</h2>
-      </div>
-      <div class="cv3b-pricing">
-        <div class="cv3b-pricing__main">
-          <div class="cv3b-plan">
-            <p class="cv3b-plan__label">Base service</p>
-            <p class="cv3b-plan__price"><span class="cv3b-plan__num">$399</span><span class="cv3b-plan__per">/month</span></p>
-            <p class="cv3b-plan__usage">+ $2.99 per answered call</p>
-            <p class="cv3b-plan__permin">Per call, not per minute: a quick question and a longer booking call cost the same.</p>
-            <ul class="cv3b-plan__list" role="list">
-              <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>9 consecutive hours, Mon–Fri, in a window you choose in your time zone</li>
-              <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Answering in your company’s name</li>
-              <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Caller details captured using your questions</li>
-              <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Appointment booking within your approved process</li>
-              <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Details sent to your office by text or email</li>
-            </ul>
-            <p class="cv3b-plan__terms">No setup fee · Month-to-month · No long-term contract</p>
-          </div>
-          <a class="cv3b-btn cv3b-btn--block" href="#book" data-cv3b-book data-cta="pricing">Book a 20-minute call<svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+        <div class="addons addons--in">
+          <h3>Optional add-ons, per month</h3>
+          <table>
+            <tr><td>+$199</td><td>Up to four more weekday hours, next to your base hours</td></tr>
+            <tr><td>+$149</td><td>Weekend coverage, on the days and hours written in your order</td></tr>
+            <tr><td>+$99</td><td>CRM entry: call outcomes and customer details entered by hand in your CRM</td></tr>
+          </table>
         </div>
-        <div class="cv3b-pricing__side">
-          <div class="cv3b-addons">
-            <p class="cv3b-addons__title" id="cv3b-addons-title">Optional add-ons, billed only if you choose them</p>
-            <ul class="cv3b-addons__list" role="list" aria-labelledby="cv3b-addons-title">
-              <li><span class="cv3b-addons__text"><span class="cv3b-addons__name">After-hours coverage</span><span class="cv3b-addons__desc">Agreed weekday evening hours</span></span><span class="cv3b-addons__price">+$199/month</span></li>
-              <li><span class="cv3b-addons__text"><span class="cv3b-addons__name">Weekend coverage</span><span class="cv3b-addons__desc">Agreed Saturday and Sunday hours</span></span><span class="cv3b-addons__price">+$149/month</span></li>
-              <li><span class="cv3b-addons__text"><span class="cv3b-addons__name">Direct CRM entry</span><span class="cv3b-addons__desc">A person enters customer details, notes and bookings in your agreed system</span></span><span class="cv3b-addons__price">+$99/month</span></li>
-              <li><span class="cv3b-addons__text"><span class="cv3b-addons__name">Outbound follow-up</span><span class="cv3b-addons__desc">Billed when answered or a voicemail is left</span></span><span class="cv3b-addons__price">$0.99 per call</span></li>
-            </ul>
-          </div>
-          <dl class="cv3b-terms">
-            <div><dt>Booking</dt><dd>Included in the base plan: booking details reach your office by text or email. Direct CRM entry (+$99/month) is for when you want a person to enter them in your system for you.</dd></div>
-            <div><dt>Not billed</dt><dd>Spam, robocalls and wrong numbers aren’t billed.</dd></div>
-            <div><dt>Coverage</dt><dd>Usage charges apply to every coverage window. Evening, weekend and holiday hours are agreed before you start.</dd></div>
-          </dl>
+        <p class="included"><b>Included:</b> booking into times you’ve approved, details to your office by text or email, and a monthly report on your calls.</p>
+        <p class="never"><b>Never billed:</b> spam and robocalls, wrong numbers, missed calls, callers who hang up before we answer, outbound calls with no answer and no voicemail, and sales or marketing calls to your line (listed separately on your report).</p>
+      </div>
+      <div>
+        <div class="terms">
+          <h3>How billing works</h3>
+          <p>Your first month’s fee is due when you sign, and onboarding starts once it’s paid. After that, each month you pay the coming month’s fee in advance plus the last month’s call charges, with your monthly report.</p>
+          <h3>Cancelling</h3>
+          <p>Cancel by email. The full terms are in the questions below.</p>
+          <p class="nosetup">No setup fee. Not provided on U.S. federal holidays unless agreed in writing.</p>
         </div>
       </div>
     </div>
-  </section>
-
-  <!-- 7. Objections -->
-  <section class="cv3b-section" id="faq" aria-labelledby="cv3b-faq-title">
-    <div class="cv3b-wrap">
-      <div class="cv3b-head cv3b-head--center">
-        <p class="cv3b-kicker">FAQ</p>
-        <h2 class="cv3b-h2" id="cv3b-faq-title">Questions owners ask before starting.</h2>
-      </div>
-      <div class="cv3b-faq">
-        <details class="cv3b-q"><summary class="cv3b-q__summary">Are the people answering real?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Yes, every call is answered by a real person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">Can you answer only when our team is busy?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Yes. Your office can answer first, and any call it can’t pick up rolls over to us. Or you can send us every call. We’ll set it up around your phone system and the coverage you choose.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">What if I need evening or weekend coverage?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">We can cover that. The base plan covers nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone. Add evenings for $199/month or weekends for $149/month, and we’ll agree the exact hours with you before you start.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">Can we keep our existing phone number?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Yes, your number stays yours. You forward it to us, and you can stop forwarding at any time.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">How do you follow our services, prices and booking rules?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Before we answer a single call, we learn your services, the prices you’re happy for us to quote, your service area, booking rules and who to contact for urgent calls. You review and approve the call instructions, and nothing goes live until you do.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">Can you work with our scheduling or CRM system?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Yes. Booking is included in every plan, and booking details reach your office by text or email. Want them in your system too? Direct CRM entry ($99/month) has a person enter customer details, notes and bookings for you, using access you grant and can remove anytime. It’s done by hand, not through an integration or automatic sync, and we agree the steps with you first.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">How are urgent or unusual calls handled?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">We follow the escalation steps you set and reach the person you name. Questions about pest identification, treatment or safety always go to your team, so callers get the right answer from the people who know.</p></details>
-        <details class="cv3b-q"><summary class="cv3b-q__summary">What do we need to provide before starting?<span class="cv3b-q__icon" aria-hidden="true"></span></summary><p class="cv3b-q__body">Just the basics: your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. CRM access is only needed if you add direct CRM entry. We’ll walk you through it during setup.</p></details>
-      </div>
+    <p class="pricing-cta"><a class="btn btn--book" href="#book" data-cv3b-book data-cta="pricing">Book a 20-minute call</a></p>
+  </div>
+</section>
+<section class="faq on-light" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 class="sec-title" id="faq-h">Questions owners ask</h2>
+    <details><summary>Are the people answering real?</summary><p>Yes. Every call is answered by a real, trained person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.</p></details><details><summary>Do we need the CRM add-on to book visits?</summary><p>No. Booking is included, and booking details reach your office by text or email. With CRM entry ($99 a month), a person enters customer details, notes and bookings in your system by hand, using access you grant and can remove at any time.</p></details><details><summary>How do billing and cancelling work?</summary><p>Your first month’s fee is due when you sign, and onboarding starts once it’s paid. After that, on the same day each month, you pay the coming month’s fee plus the previous month’s call charges.</p><p>Before your start date, cancelling takes effect at once. Your first payment is refunded in full if onboarding hasn’t begun; if it has, that payment is kept and nothing more is due. If we cancel or can’t provide the service before your start date, you get a full refund.</p><p>After your start date, either of us can cancel by email. The last charge is pro-rated by the day, and one final charge covers any calls not yet billed.</p><p>If a charge fails, we tell you by email. If it isn’t paid within 7 days, we may pause the service until it is, and the monthly fee continues during a pause.</p></details><details><summary>What do you need from us to start?</summary><p>Your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. We’ll walk you through it during setup.</p></details>
+  </div>
+</section>
+<section class="book" id="book" aria-labelledby="cv3b-book-title">
+  <div class="wrap">
+    <div class="book-head">
+      <p class="sec-label">Book a 20-minute call</p>
+      <h2 class="sec-title" id="cv3b-book-title" tabindex="-1">Stop sending new callers to voicemail.</h2>
+      <p class="sec-lede">In 20 minutes we’ll walk through one of your real calls under your rules, settle your coverage window, and go over the fees that would apply to you.</p>
     </div>
-  </section>
-
-  <!-- 8. Close: what will I get from booking the call? -->
-  <section class="cv3b-book" id="book" aria-labelledby="cv3b-book-title">
-    <div class="cv3b-wrap cv3b-book__grid">
-      <div class="cv3b-book__head">
-        <p class="cv3b-kicker">Book a call</p>
-        <h2 class="cv3b-h2" id="cv3b-book-title" tabindex="-1">Stop sending new callers to voicemail.</h2>
-      </div>
-      <div class="cv3b-book__more">
-        <p class="cv3b-lede">In 20 minutes you’ll leave with a call plan and your monthly cost at your volume, whether you sign up or not. We’ll:</p>
-        <ul class="cv3b-book__gets" role="list">
-          <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Walk through your current call flow and which calls to forward: overflow or all calls.</li>
-          <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Talk through how a typical inquiry would be handled.</li>
-          <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>See whether evening, weekend or CRM add-ons make sense.</li>
-          <li><svg class="cv3b-ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Work out what a typical month would cost at your volume.</li>
-        </ul>
-        <ol class="cv3b-next" role="list" aria-label="What happens next">
-          <li><span class="cv3b-next__n" aria-hidden="true">1</span>Your details</li>
-          <li><span class="cv3b-next__n" aria-hidden="true">2</span>Pick a time</li>
-          <li><span class="cv3b-next__n" aria-hidden="true">3</span>Talk for 20 minutes</li>
-        </ol>
-        <p class="cv3b-book__qualifier">For U.S. pest-control business owners and office teams. This is a service conversation, not a pest-treatment appointment.</p>
-      </div>
-
-      <div class="cv3b-scheduler cv3b-lead" id="cv3b-lead">
-        <h3 class="cv3b-scheduler__title" id="cv3b-lead-title" tabindex="-1">Book your 20-minute call</h3>
-        <p class="cv3b-scheduler__intro" id="cv3b-lead-intro">Enter your details, then choose a time for your 20-minute call.</p>
-        <!-- A normal form: without JavaScript it still posts to send.php. The page script adds inline
-             validation, sends in the background and moves on to the calendar. -->
-        <form class="cv3b-form" id="cv3b-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cv3b-lead-title" aria-describedby="cv3b-lead-intro">
+    <div class="book-list">
+      <p class="book-qual">For U.S. pest control business owners and office teams. This is a service conversation, not a pest-treatment appointment.</p>
+    </div>
+    <div class="panel cv3b-lead" id="cv3b-lead">
+      <ol class="progress" aria-label="What happens next"><li>1 Your details</li><li>2 Pick a time</li><li>3 Talk for 20 minutes</li></ol>
+      <h3 id="cv3b-lead-title" tabindex="-1">Your details</h3>
+      <p class="intro" id="cv3b-lead-intro">Enter your details, then choose a time for your 20-minute call.</p>
+      <!-- A normal form: without JavaScript it still posts to send.php. The page script adds inline
+           validation, sends in the background and moves on to the calendar page. -->
+      <form class="cv3b-form" id="cv3b-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cv3b-lead-title" aria-describedby="cv3b-lead-intro">
         <div class="cv3b-field">
           <label class="cv3b-label" for="cv3b-name">Your name</label>
           <p class="cv3b-field__error" id="cv3b-name-error" hidden></p>
           <input class="cv3b-input" id="cv3b-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="cv3b-name-error">
         </div>
         <div class="cv3b-field">
-          <label class="cv3b-label" for="cv3b-business">Business name</label>
+          <label class="cv3b-label" for="cv3b-business">Pest control company</label>
           <p class="cv3b-field__error" id="cv3b-business-error" hidden></p>
           <input class="cv3b-input" id="cv3b-business" name="business" type="text" autocomplete="organization" minlength="2" maxlength="120" required aria-describedby="cv3b-business-error">
         </div>
         <div class="cv3b-field">
-          <label class="cv3b-label" for="cv3b-phone">Mobile number</label>
+          <label class="cv3b-label" for="cv3b-phone">Best phone number</label>
           <p class="cv3b-field__error" id="cv3b-phone-error" hidden></p>
           <input class="cv3b-input" id="cv3b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cv3b-phone-error">
         </div>
         <div class="cv3b-field">
-          <label class="cv3b-label" for="cv3b-email">Email</label>
+          <label class="cv3b-label" for="cv3b-email">Email for the invitation</label>
           <p class="cv3b-field__error" id="cv3b-email-error" hidden></p>
           <input class="cv3b-input" id="cv3b-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="120" required aria-describedby="cv3b-email-error cv3b-email-hint">
           <p class="cv3b-field__hint" id="cv3b-email-hint" hidden></p>
@@ -1061,49 +565,40 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           <input type="hidden" name="gbraid" value="">
           <input type="hidden" name="wbraid" value="">
           <input type="hidden" name="fbclid" value="">
-          <p class="cv3b-scheduler__action"><button class="cv3b-btn cv3b-btn--block" id="cv3b-submit" type="submit">Continue to pick a time</button></p>
+          <p><button class="btn btn--book" id="cv3b-submit" type="submit">Continue to pick a time</button></p>
           <p class="cv3b-reassure">No obligation · Month-to-month · No setup fee · Nothing goes live until you approve it.</p>
-          <p class="cv3b-consent">By continuing, you agree we can call or text you about this request. See our <a class="cv3b-link" href="/privacy-policy">Privacy Policy</a>.</p>
+          <p class="cv3b-consent">By continuing, you agree we can call or text you about this request. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="cv3b-form__alert" id="cv3b-form-alert" role="alert" hidden></p>
           <p class="cv3b-visually-hidden" id="cv3b-field-live" aria-live="polite"></p>
         </form>
-      </div>
     </div>
-  </section>
+  </div>
+</section>
 </main>
-
-<footer class="cv3b-footer">
-  <div class="cv3b-wrap cv3b-footer__inner">
-    <div>
-      <p class="cv3b-footer__brand"><img class="cv3b-footer__logo" src="/pest-control-answering-service/assets/cv3b-logo-white.webp" width="124" height="42" alt="Callvix Solutions"></p>
-      <p class="cv3b-footer__copy">Human answering and booking support for U.S. pest-control businesses.</p>
-      <p class="cv3b-footer__small">© 2026 Callvix Solutions. Software names are trademarks of their respective owners; Callvix Solutions is not affiliated with them.</p>
-    </div>
-    <ul class="cv3b-footer__links" role="list">
-      <li><a href="/privacy-policy">Privacy</a></li>
-      <li><a href="/terms">Terms</a></li>
-    </ul>
+<footer>
+  <div class="wrap">
+    <img src="/pest-control-answering-service/assets/cv3b-logo-white.webp" width="120" height="41" alt="Callvix Solutions">
+    <p>Human answering and booking support for U.S. pest control companies.</p>
+    <p>© 2026 Callvix Solutions · <a href="/privacy-policy">Privacy</a> · <a href="/terms">Terms</a></p>
+    <p>Software names are trademarks of their respective owners; Callvix Solutions is not affiliated with them.</p>
   </div>
 </footer>
 
 <div class="cv3b-sticky" id="cv3b-sticky" hidden>
-  <a class="cv3b-btn cv3b-btn--block" href="#book" data-cv3b-book data-cta="sticky_mobile">Book a 20-minute call</a>
+  <a class="link" href="#pricing">See pricing</a><a class="btn btn--book" href="#book" data-cv3b-book data-cta="sticky_mobile">Book a 20-minute call</a>
 </div>
 
-<!-- Explainer video (LP_VIDEO in assets/cv3b.js). The script inserts this before the training chips; nothing loads until the visitor presses play. -->
+<!-- Explainer video (LP_VIDEO in assets/cv3b.js). The script inserts this into #cv3b-video-slot under Omar's quote;
+     nothing loads until the visitor presses play. -->
 <template id="cv3b-tpl-video">
-  <div class="cv3b-video" id="cv3b-video">
-    <div class="cv3b-head cv3b-head--center cv3b-watch__head">
-      <p class="cv3b-kicker">See it in action</p>
-      <h2 class="cv3b-h2" id="cv3b-video-title">See how that call gets answered and booked</h2>
-      <p class="cv3b-lede">A one-minute example: Callvix Solutions answers using your approved information and helps the caller take the next step, alongside the team you already have.</p>
-    </div>
+  <div class="video cv3b-video" id="cv3b-video">
     <div class="cv3b-video__frame" data-cv3b-vid>
       <button class="cv3b-video__facade" type="button" aria-label="Play the video: see how a call is handled">
         <picture><source type="image/webp" srcset="/pest-control-answering-service/assets/video/callvix-lp-poster-720.webp 720w, /pest-control-answering-service/assets/video/callvix-lp-poster-960.webp 960w, /pest-control-answering-service/assets/video/callvix-lp-poster.webp 1280w" sizes="(max-width: 920px) 100vw, 880px"><img class="cv3b-video__poster" src="/pest-control-answering-service/assets/video/callvix-lp-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>
         <span class="cv3b-video__play"><span class="cv3b-video__play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z"/></svg></span>Play</span>
       </button>
     </div>
+    <p id="cv3b-video-title" tabindex="-1"><b>The one-minute version.</b> Listen for your company’s name, the service-area check and the booking.</p>
   </div>
 </template>
 
