@@ -210,7 +210,15 @@ test('homepage and integration pages: no caption notes, no "illustrative" or "ne
   }
   assert.deepEqual(hits, []);
   const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
-  assert.ok(home.includes('Logged and sent to you unless your rules allow us to book it') && home.includes('The same steps on one sample call.'));
+  assert.ok(home.includes('Logged and sent to you unless your rules allow us to book it'));
+  /* 17 Dec 2026, owner instruction: the homepage call section describes what we do. No "example call",
+     "sample call", "illustrative call", "demo call" or "mock call" labels, and no substitute disclaimer. */
+  assert.ok(home.includes('<h2>When a customer calls about wasps</h2>')
+    && home.includes('If a caller reports a wasp nest by the front door, we check the address and urgency before offering a time that fits your rules.')
+    && home.includes('<a href="/services#sample-call">When we book and when we contact you &rarr;</a>'));
+  const homeText = home.slice(home.indexOf('<main'), home.indexOf('</main>')).replace(/<[^>]+>/g, ' ');
+  assert.ok(!/\b(?:example|sample|illustrative|demo|mock) call\b/i.test(homeText), 'no call labels in the homepage text');
+  assert.ok(!/See what happens to one call|See booking and escalation examples/.test(home), 'superseded homepage wording is gone');
   assert.ok(!/h15-caption|h18-photo-note|&middot; example/.test(home), 'homepage caption notes are gone');
   assert.ok(readFileSync(join(ROOT, 'integrations/index.html'), 'utf8').includes('<p class="card-disclaimer">Entering the booking in your software requires the CRM Management add-on.</p>'));
 });

@@ -22,6 +22,8 @@
 .home-main .h15-facts i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .home-main .h15-hero-cta { order: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: var(--space-md); }
 .home-main .h15-hero-cta .btn { min-height: 48px; }
+/* 17 Dec 2026: the two text links share one row under the discovery button at every width, wrapping only if they must. */
+.home-main .h15-hero-links { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
 .home-main .h15-textlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--teal-600); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .home-main .h15-textlink:hover { text-decoration-thickness: 2px; }
 .home-main .h15-hero-note { order: 1; margin: 4px 0 0; font-size: 14px; color: var(--ink-500); }

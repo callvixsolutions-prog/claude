@@ -40,7 +40,7 @@ test('the homepage shows one call and one handoff sheet', () => {
   }
   /* Restored in Round 17 and not to be merged away again without a decision. */
   assert.equal((main.match(/<h1[^>]*>([^<]*)<\/h1>/g) || []).join(), '<h1>Pest control answering service: trained people answer and book your calls</h1>', 'the homepage H1 is the keyword heading (owner brief, 31 Oct 2026: the homepage is the pest control answering service page)');
-  for (const back of ['Keep working. We’ll take the next call.', 'Human call answering for U.S. pest control companies', 'For the calls your team can’t get to', 'In pest control, a missed call can mean a missed booking', 'See what happens to one call',
+  for (const back of ['Keep working. We’ll take the next call.', 'Human call answering for U.S. pest control companies', 'For the calls your team can’t get to', 'In pest control, a missed call can mean a missed booking', 'When a customer calls about wasps',
     'A clear handoff after each call we take', 'From first call to booked job: how our pest control phone answering works', 'Your rules stay in charge',
     'After-hours and weekend pest control call answering', 'Overflow and busy-season coverage for your office', 'When a call isn’t a booking',
     'The week it covers', 'Works with the tools your office already runs on', 'Which CRM or scheduling systems do you work with?']) {
@@ -61,7 +61,9 @@ test('the homepage shows one call and one handoff sheet', () => {
 });
 
 test('the facts search and AI tools read are plain HTML text on the homepage', () => {
-  const FACTS = ['Answered by trained people, not an AI voice bot', 'Callvix Solutions is a human pest control answering service for U.S. pest control companies.', 'Trained people answer in your company name', 'Callvix Solutions works only with pest control companies', 'Our representatives only handle pest control calls',
+  /* 17 Dec 2026, owner brief: the call section's intro was replaced, taking "Our representatives only handle pest
+     control calls" with it. The same fact stays on the page as "works only with pest control companies". */
+  const FACTS = ['Answered by trained people, not an AI voice bot', 'Callvix Solutions is a human pest control answering service for U.S. pest control companies.', 'Trained people answer in your company name', 'Callvix Solutions works only with pest control companies',
     '$399/month + $2.99 per answered inbound call', '$399 / month', '$2.99 / answered inbound call', '$0.99 per outbound follow-up, when used.',
     '9 consecutive hours Mon–Fri, your window', 'Nine consecutive hours a day, in a window you choose in your time zone — included', 'nine consecutive hours each weekday, Monday to Friday, in a window you choose in your time zone', 'Overnight coverage is not offered.',
     'Month-to-month, with no long-term contract.', 'using access you grant and can revoke',
@@ -89,6 +91,12 @@ test('each call-to-action location is on one control, the right one', () => {
   for (const [where, href] of found) assert.ok(href.includes(EXPECT[where]), `${where} is on ${href}`);
   assert.equal(count(main, 'data-cta-location'), 7, 'no data-cta-location on anything that is not a link');
   assert.ok(main.includes('id="pricing"'));
+  /* 17 Dec 2026: the hero's second text link goes to the call section, by a fragment used once on the page.
+     It is not a call-to-action location, so it carries no data-cta-location. */
+  assert.equal(count(main, 'id="how-we-handle-calls"'), 1, 'one target for the hero link');
+  assert.ok(main.includes('<section class="section h17-call" id="how-we-handle-calls">'));
+  assert.equal(count(main, '<a href="#how-we-handle-calls" class="h15-textlink">How we handle calls</a>'), 1);
+  assert.ok(!main.includes('id="sample-call"') && !main.includes('href="#sample-call"'), 'the unpublished preview fragment is gone');
 });
 
 test('the homepage stylesheet is current, homepage-only and scoped', () => {
