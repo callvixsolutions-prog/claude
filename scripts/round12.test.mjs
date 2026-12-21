@@ -195,8 +195,8 @@ test('strings retired in round 12 have not come back', () => {
 /* 22 Oct 2026, owner-approved: example call content is never "illustrative", and out-of-area calls are not
    described as "never booked" (the client's rules can allow it).
    2 Nov 2026, owner instruction: the caption notes are removed site-wide ("Sample call. Names and details are
-   made up.", "Stock photographs, not ...", "Sample scenarios ...", "Example" badges). Section titles such as
-   "Sample call record" stay, and so does each add-on sentence that shared a line with a removed note. */
+   made up.", "Stock photographs, not ...", "Sample scenarios ...", "Example" badges). Keep every add-on sentence.
+   17 Dec 2026: describe call handling directly on Home, Services and CRM pages. */
 test('homepage and integration pages: no caption notes, no "illustrative" or "never booked"', () => {
   const pages = ['index.html', 'integrations/index.html', ...['fieldroutes', 'pestpac', 'servicetitan', 'gorilladesk', 'briostack', 'housecall-pro'].map((n) => `integrations/${n}.html`)];
   const hits = [];
@@ -205,10 +205,19 @@ test('homepage and integration pages: no caption notes, no "illustrative" or "ne
     for (const old of [/llustrative/, /not a recording/, /customer record/, /never booked/, /made up/i, /Stock photograph/i, /Sample scenarios/, /crm-record-tag/, /answers and books; your own technicians/])
       if (old.test(html)) hits.push(`${rel}: ${old}`);
     if (rel.startsWith('integrations/') && rel !== 'integrations/index.html') {
-      assert.ok(html.includes('Sample call record</') && /<p class="card-disclaimer">Entry in [^<]+ requires the optional CRM Management add-on\.<\/p>/.test(html), rel);
+      assert.ok(html.includes('What your team receives</') && /<p class="card-disclaimer">Entry in [^<]+ requires the optional CRM Management add-on\.<\/p>/.test(html), rel);
     }
   }
   assert.deepEqual(hits, []);
+  const labels = /\b(?:sample|example|illustrative|demo|mock)\s+(?:pest control\s+)?(?:calls?|conversations?)\b|\bthree example [^<>]{1,32} calls\b|Example Pest Control Co\./i;
+  for (const rel of [...pages, 'services.html', 'llms.txt']) {
+    const src = read(rel);
+    assert.doesNotMatch(rel === 'llms.txt' ? src : readable(src), labels, rel);
+    if (rel.startsWith('integrations/')) assert.ok(src.includes('<summary>How we respond</summary>'), rel);
+  }
+  const service = read('services.html');
+  assert.equal((service.match(/id="sample-call"/g) || []).length, 1, 'keep incoming Services links working');
+  assert.ok(service.includes('<h2>When we book and when we contact you</h2>'));
   const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
   assert.ok(home.includes('Logged and sent to you unless your rules allow us to book it'));
   /* 17 Dec 2026, owner instruction: the homepage call section describes what we do. No "example call",
