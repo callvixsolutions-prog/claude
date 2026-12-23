@@ -187,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223a"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223b"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -627,4 +627,32 @@ test('calendar: dedupe across tabs, stable transaction ID across browsers, separ
   assert.equal(second.bookings().length, 1);
   assert.notEqual(second.bookings()[0].event_id, id);
   assert.equal(clean.bookings()[0].event_id, id);
+});
+
+test('accepted lead waits for the Ads container and has a bounded fallback', () => {
+  const source = JS.slice(JS.indexOf('function countLead('), JS.indexOf('function say(text)'));
+  function fixture() {
+    const timers = new Map(), events = [], state = {};
+    let visits = 0;
+    const context = {
+      stored: k => state[k], store: (k,v) => { state[k] = v; },
+      goToCalendar: () => visits++, lastCta: 'hero',
+      window: {dataLayer: [], setTimeout: (fn, ms) => timers.set(ms, fn)},
+      record: (event, props, opts) => { if (event === 'generate_lead') events.push({props, opts}); }
+    };
+    vm.runInNewContext(source + "\ncountLead({event_id:'lead.test.one',phone:'2025550143'});", context);
+    assert.equal(events.length, 1);
+    assert.equal(events[0].props.event_id, 'lead.test.one');
+    return { done: events[0].opts.eventCallback, tick: ms => timers.get(ms)(), visits: () => visits };
+  }
+  const first = fixture();
+  first.done('AW-18539134842'); first.tick(350); assert.equal(first.visits(), 0);
+  first.done('GTM-PJFS7HV5'); assert.equal(first.visits(), 1);
+  first.done('GTM-PJFS7HV5'); first.tick(1800); assert.equal(first.visits(), 1);
+  const fast = fixture();
+  fast.done('GTM-PJFS7HV5'); assert.equal(fast.visits(), 0);
+  fast.tick(350); assert.equal(fast.visits(), 1);
+  const offline = fixture();
+  offline.tick(350); offline.tick(1800); offline.done('GTM-PJFS7HV5');
+  assert.equal(offline.visits(), 1);
 });

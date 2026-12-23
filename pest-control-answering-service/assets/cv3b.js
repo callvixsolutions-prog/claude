@@ -307,16 +307,29 @@
       var ids = (stored('cvx_lp_lead_ids') || '').split(' ');
       if (ids.indexOf(p.event_id) !== -1) { window.setTimeout(goToCalendar, 0); return; }
       store('cvx_lp_lead_ids', ids.concat(p.event_id).join(' ').trim());
-      var left = false, leave = function () { if (!left) { left = true; goToCalendar(); } };
+      // The page shares its data layer with multiple Google containers. Only the
+      // container running both Ads tags can finish the handoff early.
+      var left = false, finished = false, graceElapsed = false;
+      function leave() {
+        if (left) return;
+        left = true;
+        goToCalendar();
+      }
+      function onTagsComplete(container) {
+        if (container !== 'GTM-PJFS7HV5') return;
+        finished = true;
+        if (graceElapsed) leave();
+      }
+      // Allow requests to start even when a tag reports completion synchronously.
+      window.setTimeout(function () { graceElapsed = true; if (finished) leave(); }, 350);
+      window.setTimeout(leave, 1800); // Navigation is independent of tracking availability.
       try {
         var ud = { phone_number: '+1' + p.phone }; if (p.email) ud.email = p.email.toLowerCase();
         (window.dataLayer = window.dataLayer || []).push({ user_data: ud });
         record('callvix_booking_step', { booking_step: 'details_sent', cta_location: lastCta });
-        // GTM calls eventCallback once its tags for this event have run; without GTM the timer moves on.
-        record('generate_lead', { cta_location: lastCta, event_id: p.event_id }, { eventCallback: leave, eventTimeout: 1000 });
+        record('generate_lead', { cta_location: lastCta, event_id: p.event_id }, { eventCallback: onTagsComplete, eventTimeout: 1700 });
         window.dataLayer.push({ user_data: undefined });
       } catch (e) { /* measurement must never block the visitor */ }
-      window.setTimeout(leave, 1100);           // GTM blocked or not loaded (e.g. an ad blocker)
     }
 
     function say(text) { alertBox.textContent = text; alertBox.hidden = !text; }
