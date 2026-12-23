@@ -255,14 +255,20 @@
       return p;
     }
     // One try. Resolves { status, j } for any answer, or { status: 0 } for no answer (network error or ATTEMPT_MS).
-    function post(body) {
+    function post(body, idForReceipt) {
       var ctl = typeof AbortController === 'function' ? new AbortController() : null;
       var timer = ctl ? window.setTimeout(function () { ctl.abort(); }, ATTEMPT_MS) : 0;
       return fetch(ENDPOINT, {
         method: 'POST', credentials: 'same-origin', keepalive: true, signal: ctl ? ctl.signal : undefined,
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: body
       }).then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j || {} }; });
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          var receipt = r.headers && r.headers.get('X-Callvix-Booking');
+          if (receipt && /^[a-f0-9]{64}$/.test(receipt) && r.status === 200 && j && j.ok === true && j.status === 'accepted' && j.submission_id === idForReceipt) {
+            store('cvx_booking_receipt', JSON.stringify({ lead: idForReceipt, value: receipt }));
+          }
+          return { status: r.status, j: j || {} };
+        });
       }).catch(function () { return { status: 0, j: {} }; }).then(function (res) { window.clearTimeout(timer); return res; });
     }
 
@@ -274,7 +280,7 @@
       var body = JSON.stringify(p), tries = 0;
       function attempt() {
         tries++;
-        return post(body).then(function (res) {
+        return post(body, p.event_id).then(function (res) {
           var j = res.j;
           if (res.status === 200 && j.ok === true && j.status === 'accepted' && j.submission_id === p.event_id) return 'accepted';
           if (res.status === 400 && j.error === 'invalid') return { invalid: j.fields || [] };

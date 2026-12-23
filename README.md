@@ -338,6 +338,17 @@ folder **above** `public_html` on the server (never in this repository):
 No file, or empty values, means nothing is sent to Meta. `meta_test_event_code` (from Events Manager → Test events)
 sends to the test view only; clear it after testing.
 
+**Confirmed Schedule (23 Dec 2026).** The embedded calendar uses a stable booking ID for Google Ads and Meta.
+When the existing private Meta configuration is active for the Callvix website pixel, an accepted lead receives
+a one-use receipt via a same-origin header. The browser keeps the receipt in tab storage. The private folder holds
+only its digest as a pending marker for up to two hours, with expired markers pruned on the next eligible lead.
+The website sends the matching Schedule ID only after a confirmation message from its Calendly frame.
+This is a browser-confirmed event, not an independent Calendly webhook. The server copy uses IP, user agent
+and the browser pixel identifier when available. It never includes contact fields or the calendar link.
+The test campaign, staff flag, GPC and DNT suppress this server path. Check the server log for
+`cvx-schedule: meta_capi_failed` and confirm browser/server deduplication in Events Manager.
+A test lead using `test-lead-ignore` exercises browser tracking only.
+
 **Switches.** `LP_VIDEO` at the top of `assets/cv3b.js` (true: the explainer video in "How it works";
 the 9:16 cuts in `assets/video/` are for ads and never loaded). After changing `cv3b.js` or `schedule.js`, raise the
 `?v=` on its tag in both HTML files. **`cv3b.css` is inlined into the landing page** (speed pass, 2 Nov 2026): after

@@ -143,7 +143,24 @@
     } catch (e) { /* storage may be disabled */ }
     return duplicate;
   }
-  function trackBooking(payload) {
+  // Same event ID as the browser pixel. No contact fields, meeting URI or
+  // receipt go to the data layer. Never hold up the booking confirmation.
+  function serverSchedule(key) {
+    try {
+      if (!/^[a-f0-9]{32}$/.test(key) || !leadRef || query.utm_campaign === 'test-lead-ignore'
+          || query.cvx_internal === '1' || window.navigator.globalPrivacyControl
+          || window.navigator.doNotTrack === '1' || /(?:^|;\s*)cvx_internal=1(?:;|$)/.test(doc.cookie)) return;
+      var r = JSON.parse(stored('cvx_booking_receipt') || 'null');
+      if (!r || r.lead !== leadRef || !/^[a-f0-9]{64}$/.test(r.value)) return;
+      sessionStorage.removeItem('cvx_booking_receipt');
+      window.fetch('/pest-control-answering-service/send.php', {
+        method: 'POST', credentials: 'same-origin', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'confirmed_schedule', event_id: 'book.' + key, receipt: r.value })
+      }).catch(function () {});
+    } catch (e) { /* confirmation and browser tracking stay independent */ }
+  }
+  function trackBooking(payload, source) {
     // Discovery calls are one-on-one. Prefer the event so a missing invitee on replay
     // does not change the key. The invitee URL also contains its parent event.
     var invitee = payload && payload.invitee && payload.invitee.uri;
@@ -151,9 +168,13 @@
     var identity = eventUri || (typeof invitee === 'string' && invitee.split('/invitees/')[0]) || leadRef;
     if (typeof identity !== 'string' || !identity) return;
     identity = identity.split(/[?#]/)[0].replace(/\/$/, '');
+    var frame = box && box.querySelector && box.querySelector('iframe');
+    var embedded = frame && source && source === frame.contentWindow &&
+      /^https:\/\/api\.calendly\.com\/scheduled_events\/[a-f0-9-]{36}$/i.test(identity);
     function emit(key) {
       if (claimed(key)) return;
       record('callvix_meeting_booked', { booking_method: 'calendly_embed', event_id: 'book.' + key });
+      if (embedded) serverSchedule(key);
     }
     // Older browsers without Web Crypto still get a stable local deduplication key.
     function legacy() {
@@ -192,7 +213,7 @@
         break;
       case 'calendly.event_scheduled':
         booked = true; showBooked();
-        trackBooking(d.payload);
+        trackBooking(d.payload, e.source);
         break;
     }
   }, false);

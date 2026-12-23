@@ -187,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223b"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223c"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -394,7 +394,7 @@ test('See pricing (D2): a link right after the hero button, to #pricing, where t
 });
 
 test('calendar page booked state (31 Oct 2026): says "You’re booked", marks both steps done (two steps since 14 Dec 2026), and a refresh shows that instead of the calendar; booking still counted once', () => {
-  assert.match(SCHED, /assets\/schedule\.js\?v=20261223a"/, 'schedule.js cache-busted');
+  assert.match(SCHED, /assets\/schedule\.js\?v=20261223c"/, 'schedule.js cache-busted');
   const panel = between(SCHED, '<div class="cv3b-booked" id="cv3b-booked" hidden>', '</div>');
   assert.match(panel, /Your calendar invite is on its way to your email, with the time and how to join the call\./);
   assert.match(panel, /Need a different time\? Use the reschedule link in that email\./);
@@ -403,11 +403,11 @@ test('calendar page booked state (31 Oct 2026): says "You’re booked", marks bo
   assert.match(SJS, /var sub = JSON\.parse\(stored\('cvx_lead_sub'\) \|\| 'null'\); if \(sub && sub\.id\) leadRef = String\(sub\.id\);/);
   assert.match(SJS, /var booked = !!leadRef && stored\('cvx_lp_booked'\) === leadRef;/);
   assert.match(SJS, /if \(leadRef\) \{ try \{ sessionStorage\.setItem\('cvx_lp_booked', leadRef\); \}/);
-  assert.doesNotMatch(SJS, /setItem\('cvx_lp_booked', '1'\)|=== '1'/, 'no plain "booked" flag left');
+  assert.doesNotMatch(SJS, /setItem\('cvx_lp_booked', '1'\)|stored\('cvx_lp_booked'\) === '1'/, 'no plain "booked" flag left');
   assert.match(SJS, /title\.textContent = first \? 'You\\u2019re booked, ' \+ first \+ '\.' : 'You\\u2019re booked\.';/);
   assert.match(SJS, /if \(booked\) showBooked\(\);\s*else \{\s*var s = doc\.createElement\('script'\);/, 'a refresh after booking does not load Calendly again');
   assert.match(SJS, /if \(ready \|\| booked\) return;/, 'no "calendar didn’t load" message once booked');
-  assert.match(SJS, /case 'calendly\.event_scheduled':\s*booked = true; showBooked\(\);\s*trackBooking\(d\.payload\);/);
+  assert.match(SJS, /case 'calendly\.event_scheduled':\s*booked = true; showBooked\(\);\s*trackBooking\(d\.payload, e\.source\);/);
   assert.match(SJS, /if \(claimed\(key\)\) return;\s*record\('callvix_meeting_booked'/);
   assert.equal((SJS.match(/record\('callvix_meeting_booked'/g) || []).length, 1);
 });
@@ -572,25 +572,27 @@ function calendarTestPage(memory, search = '', previous = {}) {
   ]);
   const link = { addEventListener(type, fn) { hooks[type] = fn; } };
   const fallback = { querySelector: () => link };
-  const box = { appendChild() {}, removeAttribute() {} };
+  const frame = { contentWindow: {} }, requests = [];
+  const box = { appendChild() {}, removeAttribute() {}, querySelector: () => frame };
   const window = {
-    crypto: globalThis.crypto, dataLayer: messages, setTimeout() {},
+    crypto: globalThis.crypto, dataLayer: messages, setTimeout() {}, navigator: {},
+    fetch: async (url, options) => requests.push({url, body: JSON.parse(options.body)}),
     addEventListener(type, fn) { hooks[type] = fn; },
     Calendly: { initInlineWidget(options) { hooks.widget = options; } }
   };
-  const storage = map => ({ getItem: k => map.get(k), setItem: (k, v) => map.set(k, v) });
+  const storage = map => ({ removeItem: k => map.delete(k), getItem: k => map.get(k), setItem: (k, v) => map.set(k, v) });
   const document = {
     querySelector: k => ({ '#cv3b-cal-fallback': fallback, '#cv3b-cal': box })[k],
     querySelectorAll: () => [], createElement: () => ({}), head: { appendChild(s) { s.onload(); } }
   };
   vm.runInNewContext(SJS, { window, document, location: { search }, URL, URLSearchParams,
     TextEncoder, sessionStorage: storage(session), localStorage: storage(memory) });
-  function confirm(id, origin = 'https://calendly.com') {
-    hooks.message({ origin, data: { event: 'calendly.event_scheduled', payload: {
+  function confirm(id, origin = 'https://calendly.com', source = frame.contentWindow) {
+    hooks.message({ origin, source, data: { event: 'calendly.event_scheduled', payload: {
       event: { uri: 'https://api.calendly.com/scheduled_events/' + id }
     } } });
   }
-  return { link, hooks, confirm, bookings: () => messages.filter(m => m.event === 'callvix_meeting_booked') };
+  return { link, hooks, confirm, session, window, document, requests, bookings: () => messages.filter(m => m.event === 'callvix_meeting_booked') };
 }
 
 test('calendar: backup preserves the source, restores it after link decoration, and records only a step', () => {
@@ -655,4 +657,32 @@ test('accepted lead waits for the Ads container and has a bounded fallback', () 
   const offline = fixture();
   offline.tick(350); offline.tick(1800); offline.done('GTM-PJFS7HV5');
   assert.equal(offline.visits(), 1);
+});
+
+test('Schedule uses the embedded confirmation ID once and keeps private data out of the pixel', async () => {
+  const receipt = '1'.repeat(64), uuid = '12345678-1111-4222-8333-987654321abc';
+  const start = (search = '', lead = 'lead.zz0000.123abc') => {
+    const page = calendarTestPage(new Map(), search);
+    page.session.set('cvx_booking_receipt', JSON.stringify({lead, value: receipt}));
+    return page;
+  };
+  const visit = start();
+  visit.confirm(uuid); visit.confirm(uuid);
+  const excluded = [start('?utm_campaign=test-lead-ignore'), start('?cvx_internal=1'), start('', 'other'),
+    start(), start(), start(), start(), start(), start()];
+  excluded[3].window.navigator.globalPrivacyControl = true;
+  excluded[4].document.cookie = 'x=y; cvx_internal=1';
+  excluded[5].window.navigator.doNotTrack = '1';
+  excluded[6].session.delete('cvx_booking_receipt');
+  for (const p of excluded.slice(0,7)) p.confirm(uuid);
+  excluded[7].confirm(uuid, 'https://calendly.com', {});
+  excluded[8].confirm('invalid');
+  await new Promise(resolve => setTimeout(resolve, 60));
+  assert.equal(visit.bookings().length, 1);
+  assert.equal(visit.requests.length, 1);
+  assert.deepEqual(visit.requests[0], {url: '/pest-control-answering-service/send.php',
+    body: {action:'confirmed_schedule',event_id:visit.bookings()[0].event_id,receipt}});
+  assert.equal(visit.session.has('cvx_booking_receipt'), false);
+  assert.ok(!JSON.stringify(visit.window.dataLayer).includes(receipt));
+  for (const p of excluded) assert.equal(p.requests.length, 0);
 });

@@ -108,12 +108,15 @@ function cvx_output(int $status, array $body): void
 // Server-only settings (Meta pixel ID, Conversions API token, optional test code). Returns [] when absent.
 function cvx_config(): array
 {
+    static $saved = null;
+    if ($saved !== null) return $saved;
     $file = dirname(__DIR__, 2) . '/' . CVX_CONFIG_FILE;
     if (!is_file($file)) {
         return [];
     }
     $config = include $file;
-    return is_array($config) ? $config : [];
+    $saved = is_array($config) ? $config : [];
+    return $saved;
 }
 
 function cvx_hash(string $value): string
@@ -124,11 +127,6 @@ function cvx_hash(string $value): string
 // One "Lead" event to Meta's Conversions API. True only when Meta reports the event received.
 function cvx_meta_lead(array $config, array $lead): bool
 {
-    $pixel = is_string($config['meta_pixel_id'] ?? null) ? trim($config['meta_pixel_id']) : '';
-    $token = is_string($config['meta_capi_token'] ?? null) ? trim($config['meta_capi_token']) : '';
-    if (preg_match('/^\d{6,20}$/', $pixel) !== 1 || $token === '' || !function_exists('curl_init')) {
-        return false;
-    }
     $names = preg_split('/\s+/u', function_exists('mb_strtolower') ? mb_strtolower($lead['name'], 'UTF-8') : strtolower($lead['name'])) ?: [];
     $userData = [
         'em' => [cvx_hash(strtolower($lead['email']))],
@@ -149,18 +147,25 @@ function cvx_meta_lead(array $config, array $lead): bool
     if ($lead['fbc'] !== '') {
         $userData['fbc'] = $lead['fbc'];
     }
-    $body = [
-        'data' => [[
-            'event_name' => 'Lead',
-            'event_time' => time(),
-            'event_id' => $lead['event_id'],
-            'action_source' => 'website',
-            'event_source_url' => $lead['page_url'],
-            'user_data' => $userData,
-            'custom_data' => ['content_name' => 'Landing page form'],
-        ]],
-        'access_token' => $token,
-    ];
+    return cvx_meta_send($config, [
+        'event_name' => 'Lead',
+        'event_time' => time(),
+        'event_id' => $lead['event_id'],
+        'action_source' => 'website',
+        'event_source_url' => $lead['page_url'],
+        'user_data' => $userData,
+        'custom_data' => ['content_name' => 'Landing page form'],
+    ]);
+}
+
+function cvx_meta_send(array $config, array $event): bool
+{
+    $pixel = is_string($config['meta_pixel_id'] ?? null) ? trim($config['meta_pixel_id']) : '';
+    $token = is_string($config['meta_capi_token'] ?? null) ? trim($config['meta_capi_token']) : '';
+    if (preg_match('/^\d{6,20}$/', $pixel) !== 1 || $token === '' || !function_exists('curl_init')) {
+        return false;
+    }
+    $body = ['data' => [$event], 'access_token' => $token];
     $test = is_string($config['meta_test_event_code'] ?? null) ? trim($config['meta_test_event_code']) : '';
     if ($test !== '') {
         $body['test_event_code'] = $test;
@@ -397,6 +402,57 @@ function cvx_store_prune(): void
     }
 }
 
+// Only a freshly accepted enquiry can authorize a Schedule. Keep the random
+// receipt out of URLs, analytics and lead records. Store only its digest.
+function cvx_schedule_eligible(array $config): bool
+{
+    return (string) ($config['meta_pixel_id'] ?? '') === '1599833444597021'
+        && is_string($config['meta_capi_token'] ?? null) && trim($config['meta_capi_token']) !== ''
+        && function_exists('curl_init')
+        && ($_COOKIE['cvx_internal'] ?? '') !== '1'
+        && ($_SERVER['HTTP_SEC_GPC'] ?? '') !== '1'
+        && ($_SERVER['HTTP_DNT'] ?? '') !== '1';
+}
+
+function cvx_schedule_receipt(): void
+{
+    $dir = cvx_data_dir() . '/' . CVX_LEAD_DIR;
+    foreach (glob($dir . '/schedule-*.pending') ?: [] as $file) {
+        if (@filemtime($file) < time() - 7200) @unlink($file);
+    }
+    $receipt = bin2hex(random_bytes(32));
+    $file = $dir . '/schedule-' . cvx_hash($receipt) . '.pending';
+    if (@file_put_contents($file, '1', LOCK_EX) === 1) {
+        @chmod($file, 0600);
+        header('X-Callvix-Booking: ' . $receipt);
+    }
+}
+
+function cvx_schedule_confirmation(array $data): bool
+{
+    $receipt = $data['receipt'] ?? '';
+    $event = $data['event_id'] ?? '';
+    if (!is_string($receipt) || !preg_match('/^[a-f0-9]{64}$/D', $receipt)
+        || !is_string($event) || !preg_match('/^book\.[a-f0-9]{32}$/D', $event)) return false;
+    $file = cvx_data_dir() . '/' . CVX_LEAD_DIR . '/schedule-' . cvx_hash($receipt) . '.pending';
+    // Only the request that removes the receipt may send, even under concurrent replay.
+    if (@filemtime($file) < time() - 7200 || !@unlink($file)) return false;
+    $config = cvx_config();
+    if (!cvx_schedule_eligible($config)) return false;
+    $user = ['client_ip_address' => cvx_client_ip(),
+             'client_user_agent' => cvx_line($_SERVER['HTTP_USER_AGENT'] ?? '', 500)];
+    $fbp = cvx_line($_COOKIE['_fbp'] ?? '', 100);
+    if (preg_match('/^fb\.\d\.\d+\.\d+$/', $fbp)) $user['fbp'] = $fbp;
+    $ok = cvx_meta_send($config, [
+        'event_name' => 'Schedule', 'event_time' => time(), 'event_id' => $event,
+        'action_source' => 'website',
+        'event_source_url' => CVX_PAGE_PREFIX . 'pest-control-answering-service/schedule/',
+        'user_data' => $user,
+    ]);
+    if (!$ok) error_log('cvx-schedule: meta_capi_failed');
+    return $ok;
+}
+
 /* ---------- request checks ---------- */
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -428,6 +484,14 @@ if (cvx_wants_json()) {
     }
 } else {
     $data = $_POST;
+}
+
+if (cvx_wants_json() && ($data['action'] ?? '') === 'confirmed_schedule') {
+    if (!isset($_SERVER['HTTP_ORIGIN']) || !in_array($_SERVER['HTTP_ORIGIN'], CVX_ALLOWED_ORIGINS, true)) {
+        cvx_respond(403, ['ok' => false, 'error' => 'forbidden_origin']);
+    }
+    $received = cvx_schedule_confirmation($data);
+    cvx_respond($received ? 200 : 400, ['ok' => $received]);
 }
 
 // Spam: a filled honeypot, or (when the page's script reports it) a form sent faster than a
@@ -547,6 +611,15 @@ if ($sent !== true) {
     // a copy meanwhile, marked mail_sent false, so the lead is never only in the visitor's browser).
     error_log('cvx-lead: send_failed');
     cvx_respond(500, ['ok' => false, 'error' => 'send_failed']);
+}
+
+// No tracking receipt for tests, repeat submissions, staff or unavailable storage.
+if ($fromPage && !empty($stored) && cvx_wants_json() && $tracking['utm_campaign'] !== 'test-lead-ignore') {
+    try {
+        if (cvx_schedule_eligible(cvx_config())) cvx_schedule_receipt();
+    } catch (Throwable $e) {
+        error_log('cvx-schedule: receipt_unavailable');
+    }
 }
 
 // The visitor gets the answer now; Meta is told afterwards, so a slow Meta never delays the page.
