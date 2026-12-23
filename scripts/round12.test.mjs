@@ -139,10 +139,11 @@ const RETIRED = [
   'office gets every week', 'shows up in your revenue',
   'will follow up with you today', 'books faster', 'single sheet', 'one-page after-hours plan',
 ];
-/* Round 13. These four are also checked on the campaign page (/pest-control-answering-service/),
-   which every other rule in this file leaves alone: the owner removed the parent-company
-   line from every public page, that one included. */
-const RETIRED_EVERYWHERE = ['zenova', 'registration is finalized', 'often a lost customer', 'win back on a callback'];
+/* Round 13. These are also checked on the campaign page (/pest-control-answering-service/),
+   which every other rule in this file leaves alone. 23 Dec 2026, owner instruction: the
+   parent-company line is back in every footer, so "zenova" is no longer retired; the test
+   below checks the line instead. */
+const RETIRED_EVERYWHERE = ['registration is finalized', 'often a lost customer', 'win back on a callback'];
 /* Round 14. Capability and loss claims that outran what Callvix can show: "anything a
    caller throws at them", "we adapt to your workflow", unsourced call lengths and
    "lost revenue" framing. Checked on every main-site page and in llms.txt. Written in
@@ -190,6 +191,22 @@ test('strings retired in round 12 have not come back', () => {
   const stale = RETIRED_PENDING.filter((_, i) => !used.has(i)).map(([f, t, c]) => `${f}: "${t}" (${c})`);
   assert.deepEqual(hits, [], `retired strings:\n  ${hits.join('\n  ')}`);
   assert.deepEqual(stale, [], `PENDING entries whose string is gone — delete them:\n  ${stale.join('\n  ')}`);
+});
+
+/* 23 Dec 2026, owner instruction: "Callvix Solutions is a brand of Zenova Trade LLC." sits in the
+   footer of every public page (as on 1 Oct 2026, commit 8da95f5), the campaign page and its
+   /schedule/ page included, exactly once and nowhere outside the footer. */
+const BRAND_LINE = 'Callvix Solutions is a brand of Zenova Trade LLC.';
+test('every public page carries the parent-company line once, in its footer', () => {
+  const bad = [];
+  const all = [...pages, ...['pest-control-answering-service/index.html', 'pest-control-answering-service/schedule/index.html'].map((f) => [f, read(f)])];
+  for (const [file, html] of all) {
+    const total = html.split(BRAND_LINE).length - 1;
+    const footers = [...html.matchAll(/<footer\b[\s\S]*?<\/footer>/gi)].map((m) => m[0]).join('\n');
+    const inFooter = footers.split(BRAND_LINE).length - 1;
+    if (total !== 1 || inFooter !== 1) bad.push(`${file}: ${total} on the page, ${inFooter} in the footer`);
+  }
+  assert.deepEqual(bad, [], `parent-company line:\n  ${bad.join('\n  ')}`);
 });
 
 /* 22 Oct 2026, owner-approved: example call content is never "illustrative", and out-of-area calls are not
