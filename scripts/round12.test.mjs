@@ -195,7 +195,8 @@ test('strings retired in round 12 have not come back', () => {
 
 /* 23 Dec 2026, owner instruction: "Callvix Solutions is a brand of Zenova Trade LLC." sits in the
    footer of every public page (as on 1 Oct 2026, commit 8da95f5), the campaign page and its
-   /schedule/ page included, exactly once and nowhere outside the footer. */
+   /schedule/ page included, exactly once and nowhere outside the footer. One exception (23 Dec 2026, SMS/A2P 10DLC
+   brief): the Privacy Policy also says it near the top, in its opening paragraph. */
 const BRAND_LINE = 'Callvix Solutions is a brand of Zenova Trade LLC.';
 test('every public page carries the parent-company line once, in its footer', () => {
   const bad = [];
@@ -204,7 +205,8 @@ test('every public page carries the parent-company line once, in its footer', ()
     const total = html.split(BRAND_LINE).length - 1;
     const footers = [...html.matchAll(/<footer\b[\s\S]*?<\/footer>/gi)].map((m) => m[0]).join('\n');
     const inFooter = footers.split(BRAND_LINE).length - 1;
-    if (total !== 1 || inFooter !== 1) bad.push(`${file}: ${total} on the page, ${inFooter} in the footer`);
+    const body = file === 'privacy-policy.html' ? html.slice(html.indexOf('<div class="article-body">'), html.indexOf('<h2>', html.indexOf('<div class="article-body">'))).split(BRAND_LINE).length - 1 : 0;
+    if (total !== 1 + body || inFooter !== 1 || (file === 'privacy-policy.html' && body !== 1)) bad.push(`${file}: ${total} on the page, ${inFooter} in the footer`);
   }
   assert.deepEqual(bad, [], `parent-company line:\n  ${bad.join('\n  ')}`);
 });

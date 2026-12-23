@@ -309,6 +309,13 @@ in sessionStorage keeps that state on a refresh in the same tab, and the calenda
 Since 2 Nov 2026 `cvx_lp_booked` holds the id of the booked enquiry (`cvx_lead_sub`), not "1": a new enquiry in the same tab (different
 details, so a new id) gets a fresh calendar, while a refresh after the booking still shows the confirmation.
 
+**SMS consent (23 Dec 2026, A2P 10DLC registration through CloudTalk).** The two forms that ask for a phone number
+(`/contact` and this page) have an optional checkbox right under the phone field, never pre-ticked and never required.
+Its exact label is `CVX_SMS_CONSENT_TEXT` in `contact-send.php` and `send.php` (keep it identical to the page; a test checks).
+Both handlers save `sms_consent` ("yes"/"no"), `sms_consent_at` (UTC, ticked only) and `sms_consent_text` in the private
+record and add a "Text messages:" line to the email. It is never sent for ad matching: Google `user_data` stays email + phone,
+Meta CAPI stays name + email + phone. Checks: `scripts/sms-consent.test.mjs` and `_callvix-live-tools/php-wasm/sms-consent-check.mjs`.
+
 **Consent (29 Oct 2026, owner decision).** No consent banner: ads launch **US-only**. Add a consent banner and Google
 Consent Mode before any campaign targets Canada (Quebec's Law 25 in particular).
 

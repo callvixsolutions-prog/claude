@@ -203,6 +203,11 @@ footer a{color:#dfe5ff}
 .cv3b-field__error{color:var(--bad);font-size:15px;font-weight:600;margin:0 0 6px}
 .cv3b-field__hint{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink)}
 .cv3b-field__hint-use{display:inline;min-height:44px;padding:10px 2px;border:0;background:none;font:inherit;font-weight:700;color:var(--teal-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Optional SMS consent checkbox under the phone field (23 Dec 2026). */
+.cv3b-check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin-top:12px}
+.cv3b-check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--teal-ink);cursor:pointer}
+.cv3b-check label{font-size:14px;line-height:1.5;color:var(--muted);cursor:pointer}
+.cv3b-check a{color:var(--link)}
 .cv3b-hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .cv3b-visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .panel .btn{width:100%;margin-top:6px}

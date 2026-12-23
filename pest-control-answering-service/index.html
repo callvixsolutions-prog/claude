@@ -235,6 +235,11 @@ footer a{color:#dfe5ff}
 .cv3b-field__error{color:var(--bad);font-size:15px;font-weight:600;margin:0 0 6px}
 .cv3b-field__hint{margin-top:6px;font-size:15px;line-height:1.4;color:var(--ink)}
 .cv3b-field__hint-use{display:inline;min-height:44px;padding:10px 2px;border:0;background:none;font:inherit;font-weight:700;color:var(--teal-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Optional SMS consent checkbox under the phone field (23 Dec 2026). */
+.cv3b-check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;margin-top:12px}
+.cv3b-check input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--teal-ink);cursor:pointer}
+.cv3b-check label{font-size:14px;line-height:1.5;color:var(--muted);cursor:pointer}
+.cv3b-check a{color:var(--link)}
 .cv3b-hp{position:absolute!important;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 .cv3b-visually-hidden{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 .panel .btn{width:100%;margin-top:6px}
@@ -407,7 +412,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 @media (max-width:899px){.cta-note{margin-top:10px;font-size:14px}}
 .cta-note span.nw{display:inline;white-space:nowrap}
 </style>
-<script src="/pest-control-answering-service/assets/cv3b.js?v=20261223c" defer></script>
+<script src="/pest-control-answering-service/assets/cv3b.js?v=20261223d" defer></script>
 </head>
 <body id="top">
 <svg class="cv3b-sprite" aria-hidden="true" focusable="false">
@@ -579,6 +584,9 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
           <label class="cv3b-label" for="cv3b-phone">Best phone number</label>
           <p class="cv3b-field__error" id="cv3b-phone-error" hidden></p>
           <input class="cv3b-input" id="cv3b-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cv3b-phone-error">
+          <!-- SMS consent (23 Dec 2026, A2P 10DLC registration): optional, never pre-ticked, not needed to continue.
+               send.php records sms_consent yes/no with the time; it is never sent for ad matching. -->
+          <div class="cv3b-check"><input id="cv3b-sms" name="sms_consent" type="checkbox" value="yes"><label for="cv3b-sms">I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our <a href="https://callvixsolutions.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://callvixsolutions.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
         </div>
         <div class="cv3b-field">
           <label class="cv3b-label" for="cv3b-email">Email for the invitation</label>
@@ -599,7 +607,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
           <input type="hidden" name="fbclid" value="">
           <p><button class="btn btn--book" id="cv3b-submit" type="submit">Continue to pick a time</button></p>
           <p class="cv3b-reassure">No obligation · Month-to-month · No setup fee · Nothing goes live until you approve it.</p>
-          <p class="cv3b-consent">By continuing, you agree we can call or text you about this request. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <p class="cv3b-consent">By continuing, you agree we can call you about this request. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="cv3b-form__alert" id="cv3b-form-alert" role="alert" hidden></p>
           <p class="cv3b-visually-hidden" id="cv3b-field-live" aria-live="polite"></p>
         </form>

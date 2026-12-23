@@ -105,7 +105,7 @@ test('lead form: plain HTML POST to send.php, four required single-line fields, 
   assert.match(card, /<div class="cv3b-hp" aria-hidden="true"><label for="cv3b-website">[^<]+<\/label><input id="cv3b-website" name="website" type="text" tabindex="-1" autocomplete="off"><\/div>/);
   for (const k of ['page_url', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid']) assert.ok(card.includes(`<input type="hidden" name="${k}" value="">`), k);
   assert.match(card, /<button class="btn btn--book" id="cv3b-submit" type="submit">Continue to pick a time<\/button>/);
-  assert.equal(text(between(card, '<p class="cv3b-consent">', '</p>')), 'By continuing, you agree we can call or text you about this request. See our Privacy Policy .');
+  assert.equal(text(between(card, '<p class="cv3b-consent">', '</p>')), 'By continuing, you agree we can call you about this request. See our Privacy Policy .');
   assert.match(card, /See our <a href="\/privacy-policy">Privacy Policy<\/a>\./);
   assert.match(LCSS, /\.cv3b-hp\{position:absolute!important;left:-10000px;/);
   assert.match(JS, /'Please enter your pest control company\.'/);
@@ -187,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223c"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223d"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -323,7 +323,7 @@ test('privacy policy: backup copy of contact-form and landing-page requests on t
   const pp = text(read('privacy-policy.html').replace(/<script[\s\S]*?<\/script>/g, ''));
   assert.match(pp, /keeps a private backup copy of each contact-form request \(including one that could not be completed\) and each landing-page booking-form request/);
   assert.match(pp, /The backup copy of a contact-form or landing-page booking-form request is kept on our web host, out of public reach, for up to 12 months and then deleted\./);
-  assert.match(pp, /Effective date: November 12, 2026/);
+  assert.match(pp, /Effective date: December 23, 2026/);
 });
 
 /* Clarity pass (preview 29 Oct 2026): next step inside the form card, 78% source, booking vs CRM entry, video = example. */
@@ -494,7 +494,7 @@ test('form measurement (13 Dec 2026): details_started ignores button focus, deta
   assert.match(JS, /form\.addEventListener\('focusin', function \(\) \{ if \(!autoFocus\) markStarted\(\); \}\);/);
   assert.match(JS, /form\.addEventListener\('pointerdown', markStarted\);/);
   const onInput = between(JS, "form.addEventListener('input', function (e) {", '\n    });');
-  assert.match(onInput, /t\.type === 'hidden' \|\| t\.name === 'website' \|\| !String\(t\.value \|\| ''\)\.trim\(\)\) return;/, 'hidden fields, the honeypot and empty values never count');
+  assert.match(onInput, /t\.type === 'hidden' \|\| t\.type === 'checkbox' \|\| t\.name === 'website' \|\| !String\(t\.value \|\| ''\)\.trim\(\)\) return;/, 'hidden fields, the honeypot and empty values never count');
   assert.match(onInput, /record\('callvix_booking_step', \{ booking_step: 'details_edited', cta_location: lastCta \}\);/);
   assert.equal((JS.match(/booking_step: 'details_started'/g) || []).length, 1, 'one place records details_started');
   assert.match(JS, /var openedAt = Date\.now\(\), formStarted = false, formEdited = false, busy = false;/, 'own flag names: the video code has its own `started` in the same scope');
@@ -508,7 +508,8 @@ test('form measurement (13 Dec 2026): details_started ignores button focus, deta
   assert.deepEqual(events, [], 'button focus is not counted');
   h2.input({ target: { type: 'text', name: 'website', value: 'x' } });
   h2.input({ target: { type: 'text', name: 'name', value: '  ' } });
-  assert.deepEqual(events, [], 'honeypot and blank values are not counted');
+  h2.input({ target: { type: 'checkbox', name: 'sms_consent', value: 'yes' } });
+  assert.deepEqual(events, [], 'honeypot, blank values and the SMS checkbox are not counted as an edit');
   h2.input({ target: { type: 'text', name: 'name', value: 'D' } });
   h2.input({ target: { type: 'text', name: 'name', value: 'Da' } });
   h2.pointerdown();

@@ -45,6 +45,9 @@ const CVX_FALLBACK = 'Could not send. Please call (551) 373-6777 or email contac
 const CVX_RECORD_DIR = 'callvix-leads';         // next to public_html, out of the web's reach (see the header)
 const CVX_RECORD_KEEP_MONTHS = 12;
 const CVX_RECORD_MAX_BYTES = 5000000;           // per month: past this, turned-away requests are not written (enquiries always are)
+// SMS consent (23 Dec 2026, A2P 10DLC registration): the optional checkbox under Phone on /contact. Its exact label, so the
+// record shows what the person agreed to. Keep it identical to the label in contact.html (a test checks).
+const CVX_SMS_CONSENT_TEXT = 'I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our Terms and Privacy Policy.';
 
 // Cloudflare's published ranges (copied from the landing-page endpoint). Only used if the site is ever put
 // behind Cloudflare's proxy; otherwise REMOTE_ADDR is the visitor.
@@ -385,6 +388,8 @@ $email = cvx_line($data['email'] ?? '', 200);
 $phoneRaw = cvx_line($data['phone'] ?? '', 40);
 $state = cvx_line($data['state'] ?? '', 200);
 $message = cvx_text($data['message'] ?? '', 3000);
+// Ticked sends "yes"; unticked sends nothing. Optional: never a reason to reject the form.
+$smsConsent = (isset($data['sms_consent']) && is_scalar($data['sms_consent']) && (string) $data['sms_consent'] === 'yes') ? 'yes' : 'no';
 $given = ['name' => $name, 'company' => $company, 'email' => $email, 'phone' => $phoneRaw, 'state' => $state, 'message' => $message];
 
 if (cvx_rate_limited(cvx_client_ip())) {
@@ -475,6 +480,7 @@ $lines = [
     'Phone: ' . $phoneDisplay,
     'State / service area: ' . ($state !== '' ? $state : '(not given)'),
     'Submitted: ' . $when,
+    'Text messages: ' . ($smsConsent === 'yes' ? 'agreed (SMS box ticked, ' . $when . ')' : 'not agreed (SMS box left unticked)'),
     'Form: https://callvixsolutions.com/contact',
     '',
     'Current call flow:',
@@ -486,6 +492,10 @@ $recorded = cvx_record([
     'outcome' => 'received',
     'given' => $given,
     'phone_digits' => $phoneRaw === '' ? '' : $phoneDigits,
+    // Proof of SMS consent: yes/no, when (UTC, the moment the form was received) and the exact wording shown.
+    'sms_consent' => $smsConsent,
+    'sms_consent_at' => $smsConsent === 'yes' ? gmdate('c') : null,
+    'sms_consent_text' => $smsConsent === 'yes' ? CVX_SMS_CONSENT_TEXT : null,
     'visit' => [
         'entry' => $visitEntry, 'referrer' => $visitReferrer, 'tags' => $visitTags, 'pages' => $visitPages,
         'seconds' => $visitSeconds, 'elapsed_ms' => $elapsed, 'first' => $firstVisit, 'latest' => $latestVisit,

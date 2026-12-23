@@ -48,6 +48,9 @@ const CVX_LEAD_DIR = 'callvix-leads';                       // same place: the p
 const CVX_LEAD_KEEP_MONTHS = 12;
 const CVX_META_GRAPH = 'https://graph.facebook.com/v23.0/';
 const CVX_META_TIMEOUT_S = 5;
+// SMS consent (23 Dec 2026, A2P 10DLC registration): the exact label of the optional checkbox under the phone field,
+// stored with a ticked lead. Keep it identical to the label in index.html (a test checks).
+const CVX_SMS_CONSENT_TEXT = 'I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our Terms and Privacy Policy.';
 
 // Cloudflare's published ranges (copied from the PestMaster endpoint, 17 Oct 2026). Only used
 // if the site is ever put behind Cloudflare's proxy; otherwise REMOTE_ADDR is the visitor.
@@ -512,6 +515,9 @@ if (strlen($phoneDigits) === 11 && $phoneDigits[0] === '1') {
     $phoneDigits = substr($phoneDigits, 1);
 }
 $pageUrl = cvx_line($data['page_url'] ?? '', 500);
+// Optional SMS consent (23 Dec 2026, A2P 10DLC): "yes" only for the ticked box, anything else is "no". Never a
+// reason to reject a lead, and never sent to Meta (cvx_meta_lead gets only name, email and phone).
+$smsConsent = (isset($data['sms_consent']) && is_scalar($data['sms_consent']) && (string) $data['sms_consent'] === 'yes') ? 'yes' : 'no';
 
 $invalid = [];
 if (cvx_length($name) < 2 || cvx_length($name) > 80) {
@@ -552,6 +558,7 @@ $lines = [
     'Phone: ' . $phoneDisplay . '  (+1' . $phoneDigits . ')',
     'Email: ' . $email,
     'Submitted: ' . $when,
+    'Text messages: ' . ($smsConsent === 'yes' ? 'agreed (SMS box ticked, ' . $when . ')' : 'not agreed (SMS box left unticked)'),
     'Page URL: ' . ($pageUrl !== '' ? $pageUrl : '(not sent)'),
     '',
     'This visit:',
@@ -598,6 +605,10 @@ if ($lock !== null) {
         'mail_sent' => $sent === true,
         'received_at' => gmdate('c'),
         'name' => $name, 'business' => $business, 'phone' => $phoneDigits, 'email' => $email,
+        // Proof of SMS consent: yes/no, when (UTC) and the exact wording shown.
+        'sms_consent' => $smsConsent,
+        'sms_consent_at' => $smsConsent === 'yes' ? gmdate('c') : null,
+        'sms_consent_text' => $smsConsent === 'yes' ? CVX_SMS_CONSENT_TEXT : null,
         'page_url' => $pageUrl, 'tracking' => $tracking, 'first_visit' => $firstVisit, 'latest_visit' => $latestVisit,
     ]);
     if (!$stored) {

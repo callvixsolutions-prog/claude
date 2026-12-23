@@ -141,7 +141,8 @@
     // details_edited: the first time a visible field actually gets a value (typing, paste or autofill).
     form.addEventListener('input', function (e) {
       var t = e.target;
-      if (!t || t.type === 'hidden' || t.name === 'website' || !String(t.value || '').trim()) return;
+      // The optional SMS checkbox always has a value, so ticking it never counts as typing details (23 Dec 2026).
+      if (!t || t.type === 'hidden' || t.type === 'checkbox' || t.name === 'website' || !String(t.value || '').trim()) return;
       markStarted();
       if (formEdited) return;
       formEdited = true;
@@ -248,6 +249,8 @@
       var p = {};
       ['name', 'business', 'email', 'website', 'page_url'].concat(TRACKING).forEach(function (k) { p[k] = (form.elements[k] ? form.elements[k].value : '').trim(); });
       p.phone = digits(form.elements.phone.value);
+      // Optional SMS consent (23 Dec 2026): "yes" only when ticked. Saved with the lead; never sent for ad matching.
+      p.sms_consent = form.elements.sms_consent && form.elements.sms_consent.checked ? 'yes' : 'no';
       p.first_visit = describeVisit(readVisit('cvx_visit_first'));
       p.latest_visit = describeVisit(readVisit('cvx_visit_latest'));
       p.elapsed_ms = Date.now() - openedAt;
