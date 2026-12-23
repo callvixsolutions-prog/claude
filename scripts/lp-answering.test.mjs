@@ -187,7 +187,7 @@ test('tracked-visit memory: first (90 days) and latest tagged visit reach the le
   assert.match(PHP, /'First tracked visit \(last 90 days\): ' \./);
   assert.match(PHP, /'Latest tracked visit: ' \./);
   assert.doesNotMatch(PHP, /\$invalid\[\] = '(first|latest)_visit'/, 'odd values never lose a lead');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261214a"/, 'cache-busted');
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261223a"/, 'cache-busted');
 });
 
 test('explainer video: unlisted YouTube (nocookie) on tap, self-hosted MP4 fallback, same tracking events', () => {
@@ -394,7 +394,7 @@ test('See pricing (D2): a link right after the hero button, to #pricing, where t
 });
 
 test('calendar page booked state (31 Oct 2026): says "You’re booked", marks both steps done (two steps since 14 Dec 2026), and a refresh shows that instead of the calendar; booking still counted once', () => {
-  assert.match(SCHED, /assets\/schedule\.js\?v=20261214a"/, 'schedule.js cache-busted');
+  assert.match(SCHED, /assets\/schedule\.js\?v=20261223a"/, 'schedule.js cache-busted');
   const panel = between(SCHED, '<div class="cv3b-booked" id="cv3b-booked" hidden>', '</div>');
   assert.match(panel, /Your calendar invite is on its way to your email, with the time and how to join the call\./);
   assert.match(panel, /Need a different time\? Use the reschedule link in that email\./);
@@ -407,8 +407,8 @@ test('calendar page booked state (31 Oct 2026): says "You’re booked", marks bo
   assert.match(SJS, /title\.textContent = first \? 'You\\u2019re booked, ' \+ first \+ '\.' : 'You\\u2019re booked\.';/);
   assert.match(SJS, /if \(booked\) showBooked\(\);\s*else \{\s*var s = doc\.createElement\('script'\);/, 'a refresh after booking does not load Calendly again');
   assert.match(SJS, /if \(ready \|\| booked\) return;/, 'no "calendar didn’t load" message once booked');
-  // tracking lines unchanged: the UI line sits before the existing dedupe + record
-  assert.match(SJS, /case 'calendly\.event_scheduled':\n        booked = true; showBooked\(\);\n        if \(alreadyCounted\(bookingKey\(d\.payload\)\)\) return;\n        record\('callvix_meeting_booked', \{ booking_method: 'calendly_embed', event_id: 'book\.' \+ Date\.now\(\)\.toString\(36\) \+ '\.' \+ Math\.random\(\)\.toString\(36\)\.slice\(2, 8\) \}\);\n        break;/);
+  assert.match(SJS, /case 'calendly\.event_scheduled':\s*booked = true; showBooked\(\);\s*trackBooking\(d\.payload\);/);
+  assert.match(SJS, /if \(claimed\(key\)\) return;\s*record\('callvix_meeting_booked'/);
   assert.equal((SJS.match(/record\('callvix_meeting_booked'/g) || []).length, 1);
 });
 
@@ -562,4 +562,69 @@ test('14 Dec 2026: price and what the call gives them sit right under the hero b
   assert.doesNotMatch(text, /per inbound call|per minute/);
   // on small phones the hero parts are re-ordered; the note keeps the button's slot so it stays under it
   assert.match(LCSS, /\.copy \.cta\{order:4\}\n\s*\.copy \.cta-note\{order:4\}/);
+});
+
+/* Run the deployed message listener without submitting data or loading third-party scripts. */
+function calendarTestPage(memory, search = '', previous = {}) {
+  const messages = [], hooks = {}, session = new Map([
+    ['cvx_lead_sub', JSON.stringify({ id: 'lead.zz0000.123abc' })],
+    ['cvx_calendar_return', JSON.stringify(previous)]
+  ]);
+  const link = { addEventListener(type, fn) { hooks[type] = fn; } };
+  const fallback = { querySelector: () => link };
+  const box = { appendChild() {}, removeAttribute() {} };
+  const window = {
+    crypto: globalThis.crypto, dataLayer: messages, setTimeout() {},
+    addEventListener(type, fn) { hooks[type] = fn; },
+    Calendly: { initInlineWidget(options) { hooks.widget = options; } }
+  };
+  const storage = map => ({ getItem: k => map.get(k), setItem: (k, v) => map.set(k, v) });
+  const document = {
+    querySelector: k => ({ '#cv3b-cal-fallback': fallback, '#cv3b-cal': box })[k],
+    querySelectorAll: () => [], createElement: () => ({}), head: { appendChild(s) { s.onload(); } }
+  };
+  vm.runInNewContext(SJS, { window, document, location: { search }, URL, URLSearchParams,
+    TextEncoder, sessionStorage: storage(session), localStorage: storage(memory) });
+  function confirm(id, origin = 'https://calendly.com') {
+    hooks.message({ origin, data: { event: 'calendly.event_scheduled', payload: {
+      event: { uri: 'https://api.calendly.com/scheduled_events/' + id }
+    } } });
+  }
+  return { link, hooks, confirm, bookings: () => messages.filter(m => m.event === 'callvix_meeting_booked') };
+}
+
+test('calendar: backup preserves the source, restores it after link decoration, and records only a step', () => {
+  const page = calendarTestPage(new Map(), '?utm_campaign=spring%20test&utm_source=google&utm_medium=cpc&utm_content=unit&utm_term=pest&gclid=ignore&email=ignore', { utm_source: 'older' });
+  page.link.href = 'https://calendly.com/changed';
+  page.hooks.click();
+  const url = new URL(page.link.href);
+  assert.equal(url.origin, 'https://calendly.com');
+  assert.deepEqual(Object.fromEntries(url.searchParams), {utm_source: 'google', utm_medium: 'cpc',
+    utm_campaign: 'spring test', utm_content: 'unit|cvx-fallback.lead.zz0000.123abc', utm_term: 'pest'});
+  assert.equal(page.bookings().length, 0);
+  const returning = calendarTestPage(new Map(), '', {utm_source: 'fb', gclid: 'ignore'});
+  assert.equal(returning.hooks.widget.utm.utmSource, 'fb');
+  assert.equal(new URL(returning.link.href).searchParams.get('utm_source'), 'fb');
+  assert.ok(!returning.link.href.includes('ignore'));
+});
+
+test('calendar: dedupe across tabs, stable transaction ID across browsers, separate new appointments', async () => {
+  const memory = new Map();
+  const first = calendarTestPage(memory);
+  first.confirm('mock-one', 'https://example.org');
+  assert.equal(first.bookings().length, 0);
+  first.confirm('mock-one'); first.confirm('mock-one');
+  const wait = async () => { if (globalThis.crypto?.subtle) await new Promise(r => setTimeout(r, 60)); };
+  await wait();
+  assert.equal(first.bookings().length, 1);
+  const id = first.bookings()[0].event_id;
+  assert.ok(!id.includes('mock-one'));
+  const second = calendarTestPage(memory);
+  second.confirm('mock-one'); second.confirm('mock-two');
+  const clean = calendarTestPage(new Map());
+  clean.confirm('mock-one');
+  await wait();
+  assert.equal(second.bookings().length, 1);
+  assert.notEqual(second.bookings()[0].event_id, id);
+  assert.equal(clean.bookings()[0].event_id, id);
 });

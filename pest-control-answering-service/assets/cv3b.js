@@ -288,7 +288,20 @@
       return attempt();
     }
 
-    function goToCalendar() { location.assign(SCHEDULE + utmQuery()); }
+    function goToCalendar() {
+      // Pass previous attribution to Calendly only. Never rewrite a direct GA4 session as a paid one.
+      // A new partial tag or click ID supersedes the entire older campaign.
+      var returning = !TRACKING.some(function (k) { return query[k]; });
+      var previous = returning && readVisit('cvx_visit_latest');
+      var handoff = {};
+      if (previous && previous.utm_campaign !== 'test-lead-ignore' && previous.ts <= Date.now()) {
+        UTM.forEach(function (k) {
+          if (typeof previous[k] === 'string' && previous[k]) handoff[k] = previous[k].slice(0, 200);
+        });
+      }
+      store('cvx_calendar_return', JSON.stringify(handoff));
+      location.assign(SCHEDULE + utmQuery());
+    }
     function countLead(p) {
       // Once per accepted submission id (a second press with the same details goes straight to the calendar).
       var ids = (stored('cvx_lp_lead_ids') || '').split(' ');
