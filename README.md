@@ -292,6 +292,15 @@ Both point at `/pest-control-answering-service/`, never the homepage. Retargetin
 form); Meta "LP visitors - 30 days (no lead)", "Video viewers - 30 days (no lead)" (VideoPlay) and "Leads - 180 days (exclude)" (Lead event). Exclude the
 leads list from every campaign on both platforms.
 
+**Missed-call check (27 Dec 2026, owner brief).** A second, no-cost step: the outline button in the first screen opens the
+form in `#missed-call-check`, just above the booking section. It posts to the same `send.php` with
+`lead_type=missed_call_check` and one extra required field, `busy_hours`. The email subject starts "Missed-call check request",
+and the record line also has `lead_type` and `busy_hours` (`phone` is the number to call). The answer is shown on the page;
+these visitors never get `lead_ok` or the calendar, and send no `callvix_booking_step`. `generate_lead` fires once, after
+"accepted", with its own `event_id`, `lead_type: missed_call_check` and `cta_location: missed_call_check`. GTM v12 forwards
+`cta_location` to GA4 but not `lead_type`, so use `cta_location` to tell the two apart in GA4. Tests:
+`scripts/missed-call-check.test.mjs`, and `_callvix-live-tools/missed-call-check-flow.mjs` (real page + real PHP, no network).
+
 **Lead acceptance (29 Oct 2026, owner-approved).** The landing page counts a lead (`generate_lead` → GA4, Google
 Ads "Lead – form submitted", Meta Lead) **only after `send.php` answers 200 `{"ok":true,"status":"accepted","submission_id":…}`**.
 The page gives each submission an id (`lead.<time>.<random>`), reuses it on every retry and on a second press with the

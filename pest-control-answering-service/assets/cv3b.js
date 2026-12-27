@@ -4,6 +4,8 @@
  *   - Every "Book a call" / "Book a 20-minute call" button scrolls to the lead form and focuses its first field.
  *   - The lead form (a normal HTML form that posts to send.php without JavaScript): inline validation, then a
  *     JSON send to send.php; the move to /schedule/ happens only after send.php answers "accepted".
+ *   - The missed-call check (27 Dec 2026, owner brief): a second form in #missed-call-check that uses the same send.php,
+ *     checks and retries with lead_type=missed_call_check, and shows its answer on the page (never the calendar).
  *   - The phone-only sticky button and the explainer video: an unlisted YouTube video (youtube-nocookie player)
  *     that loads when the visitor scrolls near it, so one tap plays it; falls back to the self-hosted MP4.
  *
@@ -13,6 +15,7 @@
  *                                          focus a booking button puts there), details_edited (first real typing or autofill
  *                                          in a field, 13 Dec 2026), details_sent (form accepted)
  *   generate_lead         {cta_location}   once per accepted submission, only after send.php answers "accepted"
+ *                                          A missed-call check sends cta_location and lead_type = missed_call_check
  *   callvix_video_play                     once per page view
  *   callvix_video_progress {video_percent} 50 and 100, once each per page view (retargeting video viewers)
  * generate_lead carries event_id = the submission id; the same id goes to send.php, which uses it to recognise retries
@@ -47,7 +50,7 @@
   function record(name, params, extra) {
     try {
       var p = { event: name, page_path: location.pathname, link_location: undefined, cta_location: undefined,
-        file_name: undefined, booking_step: undefined, booking_method: undefined, event_id: undefined, video_percent: undefined };
+        file_name: undefined, booking_step: undefined, booking_method: undefined, event_id: undefined, video_percent: undefined, lead_type: undefined };
       if (params) Object.keys(params).forEach(function (k) { if (params[k]) p[k] = params[k]; });
       if (extra) Object.keys(extra).forEach(function (k) { p[k] = extra[k]; });
       (window.dataLayer = window.dataLayer || []).push(p);
@@ -159,8 +162,9 @@
       email: function (v) { return isEmail(v) ? '' : 'Please enter an email address, like name@company.com.'; }
     };
     var ICON = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
-    function show(name, msg) {
-      var input = form.elements[name], err = document.getElementById('cv3b-' + name + '-error');
+    function show(name, msg) { showIn(form, 'cv3b-', name, msg); }
+    function showIn(f, prefix, name, msg) {
+      var input = f.elements[name], err = document.getElementById(prefix + name + '-error');
       if (!input || !err) return;
       if (msg) {
         input.setAttribute('aria-invalid', 'true');
@@ -217,8 +221,7 @@
       return fixed !== domain ? local + '@' + fixed : '';
     }
     var emailInput = form.elements.email, hint = document.getElementById('cv3b-email-hint');
-    function updateHint() {
-      if (!hint) return;
+    function updateHint(emailInput, hint, check) {
       var v = emailInput.value.trim(), s = isEmail(v) || /@[^\s@]+$/.test(v) ? suggestEmail(v) : '';
       if (!s) { hint.hidden = true; hint.textContent = ''; return; }
       hint.textContent = 'Did you mean ';
@@ -227,14 +230,17 @@
       hint.appendChild(use); hint.appendChild(document.createTextNode('?'));
       if (hint.hidden) { hint.hidden = false; announce('Did you mean ' + s + '?'); }
     }
-    if (emailInput && hint) {
-      emailInput.addEventListener('blur', updateHint);
-      emailInput.addEventListener('input', function () { if (!hint.hidden) { hint.hidden = true; hint.textContent = ''; } });
+    function tidyInputs(emailInput, hint, check, phone) {   // used by both forms
+      if (emailInput && hint) {
+        emailInput.addEventListener('blur', function () { updateHint(emailInput, hint, check); });
+        emailInput.addEventListener('input', function () { if (!hint.hidden) { hint.hidden = true; hint.textContent = ''; } });
+      }
+      phone.addEventListener('blur', function () {
+        var d = digits(phone.value);
+        if (/^\d{10}$/.test(d)) phone.value = '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+      });
     }
-    form.elements.phone.addEventListener('blur', function () {
-      var d = digits(form.elements.phone.value);
-      if (/^\d{10}$/.test(d)) form.elements.phone.value = '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
-    });
+    tidyInputs(emailInput, hint, check, form.elements.phone);
 
     /* One submission = one id, reused on every retry and on a second press with the same details, so send.php
        recognises repeats and the conversion is counted once. Different details make a new submission. */
@@ -389,6 +395,109 @@
         ready('Try again');
       });
     });
+
+    /* ---------------- missed-call check (27 Dec 2026, owner brief) ----------------
+       The second form. It shares sendLead (retries, one id per submission) with the booking form, but keeps its own id,
+       never sets lead_ok or opens the calendar, and never sends callvix_booking_step, so the booking funnel stays clean. */
+    var checkForm = $('#cvm-form');
+    if (checkForm) (function () {
+      var CTA = 'missed_call_check';
+      var section = $('#missed-call-check'), title = $('#cvm-title'), done = $('#cvm-done');
+      var button = $('#cvm-submit'), alertLine = $('#cvm-form-alert'), sending = false;
+      var el = checkForm.elements, LABEL = button.textContent;
+      var RULES = {
+        name: CHECKS.name, business: CHECKS.business, phone: CHECKS.phone,
+        busy_hours: function (v) { return v.length >= 3 ? '' : 'Please enter your busiest hours and time zone, like Mon–Fri 8–11 am Central.'; },
+        email: CHECKS.email
+      };
+      checkForm.noValidate = true;
+      el.page_url.value = pageUrl;
+      TRACKING.forEach(function (k) { if (el[k]) el[k].value = (query[k] || '').slice(0, 200); });
+
+      function verify(name) { var msg = RULES[name](el[name].value.trim()); showIn(checkForm, 'cvm-', name, msg); return !msg; }
+      Object.keys(RULES).forEach(function (name) {
+        var input = el[name];
+        input.addEventListener('blur', function () {
+          var wasWrong = input.hasAttribute('aria-invalid');
+          if (!input.value.trim() && !wasWrong) return;
+          if (!verify(name) && !wasWrong) announce(RULES[name](input.value.trim()));
+        });
+        input.addEventListener('input', function () { if (input.hasAttribute('aria-invalid')) verify(name); });
+      });
+      tidyInputs(el.email, $('#cvm-email-hint'), verify, el.phone);
+
+      function finish(focus) {
+        checkForm.hidden = true; done.hidden = false;
+        if (focus) done.focus();
+      }
+      // A refresh after success shows the same message, not an empty form (nothing is sent or counted again).
+      if (stored('cvx_check_done') === '1') finish(false);
+
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-cvm-open]');
+        if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        record('callvix_cta_click', { cta_location: CTA });
+        section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        (!done.hidden ? done : touchOnly ? title : el.name).focus({ preventScroll: true });   // same rule as the booking buttons
+      });
+
+      function countCheck(p) {
+        var ids = (stored('cvx_lp_lead_ids') || '').split(' ');
+        if (ids.indexOf(p.event_id) !== -1) return;
+        store('cvx_lp_lead_ids', ids.concat(p.event_id).join(' ').trim());
+        try {
+          (window.dataLayer = window.dataLayer || []).push({ user_data: { phone_number: '+1' + p.phone, email: p.email.toLowerCase() } });
+          record('generate_lead', { cta_location: CTA, event_id: p.event_id, lead_type: CTA });
+          window.dataLayer.push({ user_data: undefined });
+        } catch (e) { /* measurement must never block the visitor */ }
+      }
+      function tell(text) { alertLine.textContent = text; alertLine.hidden = !text; }
+      function reset(label) { sending = false; button.disabled = false; button.removeAttribute('aria-busy'); button.textContent = label || LABEL; }
+
+      checkForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (sending) return;
+        var bad = Object.keys(RULES).filter(function (name) { return !verify(name); });
+        if (bad.length) { el[bad[0]].focus(); return; }
+        var p = {};
+        ['lead_type', 'name', 'business', 'busy_hours', 'email', 'website', 'page_url'].concat(TRACKING).forEach(function (k) { p[k] = el[k].value.trim(); });
+        p.phone = digits(el.phone.value);
+        p.first_visit = describeVisit(readVisit('cvx_visit_first'));
+        p.latest_visit = describeVisit(readVisit('cvx_visit_latest'));
+        p.elapsed_ms = Date.now() - openedAt;
+        // Same details after a failure = same id, so a lost "accepted" can't send a second email.
+        var fp = [p.name, p.business, p.busy_hours, p.email, p.phone].join('|').toLowerCase(), sub = null;
+        try { sub = JSON.parse(stored('cvx_check_sub') || 'null'); } catch (err) { /* start again */ }
+        if (!sub || sub.fp !== fp) { sub = { id: newId(), fp: fp }; store('cvx_check_sub', JSON.stringify(sub)); }
+        p.event_id = sub.id;
+        sending = true; tell('');
+        button.disabled = true; button.setAttribute('aria-busy', 'true'); button.textContent = 'Sending…';
+        var slow = function () { tell('Still sending your request. Please keep this page open.'); };
+        var slowTimer = window.setTimeout(slow, SLOW_MS);
+        sendLead(p, slow).then(function (outcome) {
+          window.clearTimeout(slowTimer);
+          if (outcome === 'accepted') {
+            tell(''); reset(); store('cvx_check_done', '1');
+            try { sessionStorage.removeItem('cvx_check_sub'); } catch (err) { /* private mode */ }
+            countCheck(p); finish(true);
+            return;
+          }
+          if (outcome && outcome.invalid) {
+            var fields = outcome.invalid.filter(function (f) { return RULES[f]; });
+            fields.forEach(function (f) { showIn(checkForm, 'cvm-', f, RULES[f]('') || 'Please check this field.'); });
+            tell(fields.length ? '' : 'Something didn’t go through. Please check your details and try again.');
+            reset();
+            if (fields.length) el[fields[0]].focus();
+            return;
+          }
+          tell(outcome === 'limited'
+            ? 'We’ve had several requests from your connection in the last hour, so this one didn’t go through. Your details are still here: please try again later, or call us at ' + PHONE + '.'
+            : 'We couldn’t send your request just now. Your details are still here: please press “Try again” in a minute, or call us at ' + PHONE + '.');
+          reset('Try again');
+        });
+      });
+    }());
   }
 
   /* ---------------- phone-only sticky button ---------------- */
@@ -423,6 +532,7 @@
       });
       others.forEach(function (el) { io.observe(el); });
       observeBook = function (el) { io.observe(el); };
+      if ($('#missed-call-check')) io.observe($('#missed-call-check'));   // and never covers the missed-call check form
     }
     document.addEventListener('focusin', update);
     document.addEventListener('focusout', function () { window.setTimeout(update, 0); });

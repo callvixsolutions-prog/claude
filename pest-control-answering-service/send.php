@@ -26,6 +26,11 @@
  * CVX_MAX_PER_HOUR new leads per visitor address per hour (spam rejects, invalid requests and
  * repeats of an accepted submission don't count towards it).
  *
+ * Missed-call check (27 Dec 2026, owner brief): the page's second form posts here too, with lead_type=missed_call_check
+ * and one extra required field, busy_hours. Its email subject starts "Missed-call check request" and its record also has
+ * lead_type and busy_hours (phone is the number to call). It gets no calendar receipt. Anything without that exact
+ * lead_type is a booking request and is handled as before.
+ *
  * Meta Conversions API (27 Oct 2026): after the visitor has their answer, an accepted lead is also sent to Meta
  * from this server as a "Lead" event with the page's event_id (so Meta counts it once with the browser pixel) and
  * the contact details hashed with SHA-256, as Meta requires. The pixel ID and access token live ONLY in
@@ -38,6 +43,8 @@ const CVX_ALLOWED_ORIGINS = ['https://callvixsolutions.com'];
 const CVX_FROM_NAME = 'Callvix Solutions Website';
 const CVX_FROM_ADDRESS = 'noreply@callvixsolutions.com';
 const CVX_SUBJECT_PREFIX = 'New landing page lead: ';
+const CVX_CHECK_TYPE = 'missed_call_check';
+const CVX_CHECK_SUBJECT_PREFIX = 'Missed-call check request: ';
 const CVX_MAX_PER_HOUR = 5;
 const CVX_MIN_MS_ON_FORM = 3000;
 const CVX_MAX_BODY_BYTES = 20000;
@@ -74,6 +81,16 @@ function cvx_wants_json(): bool
     return stripos((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === 0;
 }
 
+// True when this request is a missed-call check. Set once, from the request's own lead_type; false until then.
+function cvx_is_check(?array $data = null): bool
+{
+    static $check = false;
+    if ($data !== null) {
+        $check = ($data['lead_type'] ?? '') === CVX_CHECK_TYPE;
+    }
+    return $check;
+}
+
 function cvx_respond(int $status, array $body): void
 {
     cvx_output($status, $body);
@@ -100,6 +117,14 @@ function cvx_output(int $status, array $body): void
         : (($body['error'] ?? '') === 'invalid'
             ? 'Please go back and check your name, business name, 10-digit U.S. mobile number and email.'
             : 'Please go back and try again in a few minutes.');
+    if (cvx_is_check()) {
+        $title = $ok ? 'Your missed-call check is requested.' : $title;
+        $text = $ok
+            ? 'We’ll call in your busy hours and email the report within 2 business days of the last call.'
+            : (($body['error'] ?? '') === 'invalid'
+                ? 'Please go back and check your name, company, 10-digit U.S. phone number, busiest hours and email.'
+                : $text);
+    }
     echo '<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . htmlspecialchars($title) . ' | Callvix Solutions</title>'
         . '<style>body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0E1A2F;background:#F3F6FA}'
@@ -497,6 +522,8 @@ if (cvx_wants_json() && ($data['action'] ?? '') === 'confirmed_schedule') {
     cvx_respond($received ? 200 : 400, ['ok' => $received]);
 }
 
+$isCheck = cvx_is_check($data);
+
 // Spam: a filled honeypot, or (when the page's script reports it) a form sent faster than a
 // person can fill it in. Without JavaScript there is no timer; the other checks still apply.
 $honeypot = isset($data['website']) && is_scalar($data['website']) ? trim((string) $data['website']) : '';
@@ -519,7 +546,15 @@ $pageUrl = cvx_line($data['page_url'] ?? '', 500);
 // reason to reject a lead, and never sent to Meta (cvx_meta_lead gets only name, email and phone).
 $smsConsent = (isset($data['sms_consent']) && is_scalar($data['sms_consent']) && (string) $data['sms_consent'] === 'yes') ? 'yes' : 'no';
 
+$busyHours = $isCheck ? cvx_line($data['busy_hours'] ?? '', 200) : '';
+if ($isCheck) {
+    $smsConsent = 'no';                         // that form doesn't ask, so it can never record a yes
+}
+
 $invalid = [];
+if ($isCheck && (cvx_length($busyHours) < 3 || cvx_length($busyHours) > 160)) {
+    $invalid[] = 'busy_hours';
+}
 if (cvx_length($name) < 2 || cvx_length($name) > 80) {
     $invalid[] = 'name';
 }
@@ -563,6 +598,18 @@ $lines = [
     '',
     'This visit:',
 ];
+if ($isCheck) {
+    array_splice($lines, 0, 6, [
+        'Request: missed-call check',
+        'Name: ' . $name,
+        'Business (as on Google): ' . $business,
+        'Number to call: ' . $phoneDisplay . '  (+1' . $phoneDigits . ')',
+        'Busiest hours and time zone: ' . $busyHours,
+        'Email for the report: ' . $email,
+        'Submitted: ' . $when,
+        'Text messages: not agreed (this form does not ask)',
+    ]);
+}
 foreach ($tracking as $key => $value) {
     $lines[] = $key . ': ' . ($value !== '' ? $value : '(none)');
 }
@@ -598,7 +645,8 @@ if (cvx_rate_limited(cvx_client_ip())) {
     cvx_respond(429, ['ok' => false, 'error' => 'rate_limited']);
 }
 
-$sent = cvx_send_mail(cvx_recipient(), CVX_SUBJECT_PREFIX . $business, implode("\r\n", $lines) . "\r\n", $email);
+$subject = $isCheck ? CVX_CHECK_SUBJECT_PREFIX . $business : CVX_SUBJECT_PREFIX . $business;
+$sent = cvx_send_mail(cvx_recipient(), $subject, implode("\r\n", $lines) . "\r\n", $email);
 if ($lock !== null) {
     $stored = cvx_store_append([
         'submission_id' => $submissionId,
@@ -610,7 +658,7 @@ if ($lock !== null) {
         'sms_consent_at' => $smsConsent === 'yes' ? gmdate('c') : null,
         'sms_consent_text' => $smsConsent === 'yes' ? CVX_SMS_CONSENT_TEXT : null,
         'page_url' => $pageUrl, 'tracking' => $tracking, 'first_visit' => $firstVisit, 'latest_visit' => $latestVisit,
-    ]);
+    ] + ($isCheck ? ['lead_type' => CVX_CHECK_TYPE, 'busy_hours' => $busyHours] : []));
     if (!$stored) {
         error_log('cvx-lead: store_failed');
     }
@@ -624,8 +672,8 @@ if ($sent !== true) {
     cvx_respond(500, ['ok' => false, 'error' => 'send_failed']);
 }
 
-// No tracking receipt for tests, repeat submissions, staff or unavailable storage.
-if ($fromPage && !empty($stored) && cvx_wants_json() && $tracking['utm_campaign'] !== 'test-lead-ignore') {
+// No tracking receipt for tests, repeat submissions, staff, missed-call checks or unavailable storage.
+if (!$isCheck && $fromPage && !empty($stored) && cvx_wants_json() && $tracking['utm_campaign'] !== 'test-lead-ignore') {
     try {
         if (cvx_schedule_eligible(cvx_config())) cvx_schedule_receipt();
     } catch (Throwable $e) {

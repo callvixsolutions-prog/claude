@@ -411,8 +411,33 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 .cta-note b{color:#fff;font-weight:700}
 @media (max-width:899px){.cta-note{margin-top:10px;font-size:14px}}
 .cta-note span.nw{display:inline;white-space:nowrap}
+/* 27 Dec 2026 (owner brief): the service name above the headline, at least 16px on phones and 18px on desktop. */
+.hero .eyebrow{font-size:18px;letter-spacing:.01em;line-height:1.3;text-wrap:balance}
+@media (max-width:899px){.hero .eyebrow{font-size:16px;letter-spacing:0}}
+/* 27 Dec 2026 (owner brief): missed-call check, the second step. Yellow stays for booking only: outline in the hero, navy in its form. */
+.btn--outline{background:transparent;color:#fff;border:2px solid #9fb0e6}
+.btn--outline:hover{background:var(--brand-2);border-color:#fff;color:#fff}
+.btn--navy{background:var(--brand);color:#fff}
+.btn--navy:hover{background:var(--brand-line);color:#fff}
+.cta-check{margin-top:18px}
+.cta-check__note{margin-top:8px;font-size:15px;line-height:1.5;color:#c3cbea}
+.check{background:var(--bg)}
+.check .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.check h2{text-wrap:balance}
+.check-panel .btn{padding-left:12px;padding-right:12px;text-wrap:balance}
+.check-panel{min-width:0;border:1px solid var(--line);box-shadow:0 16px 36px rgba(4,10,35,.1)}
+.check-done{font-size:20px;line-height:1.45;font-weight:700;color:var(--ink);padding-left:18px;border-left:4px solid var(--ok)}
+.check-done:focus{outline:none}
+@media (max-width:899px){
+  .cta-check{margin-top:14px}
+  .cta-check .btn{width:100%}
+  .cta-check__note{font-size:14px;margin-top:6px}
+  .check .wrap{grid-template-columns:1fr;gap:20px}
+  .check .sec-lede{font-size:17px}
+}
+@media (max-width:360px){.copy .cta-check{order:4}}
 </style>
-<script src="/pest-control-answering-service/assets/cv3b.js?v=20261223d" defer></script>
+<script src="/pest-control-answering-service/assets/cv3b.js?v=20261227a" defer></script>
 </head>
 <body id="top">
 <svg class="cv3b-sprite" aria-hidden="true" focusable="false">
@@ -429,12 +454,13 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 <section class="hero" aria-labelledby="cv3b-hero-title">
   <div class="wrap">
     <div class="copy">
-      <p class="eyebrow">Live answering for U.S. pest control companies</p>
+      <p class="eyebrow">Pest control answering service with real people</p>
       <h1 id="cv3b-hero-title">Stay on the job. <span>We’ll take the call.</span></h1>
       <p class="lede">When you or your office can’t pick up, a real person answers in your company’s name. If the job fits your rules, we book it into a time you’ve approved.</p>
       <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
       <div class="cta"><a class="btn btn--book" id="cv3b-hero-cta" href="#book" data-cv3b-book data-cta="hero">Book a 20-minute call</a><a class="cta-price" href="#pricing">See pricing</a></div>
       <p class="cta-note"><span>20 minutes. You’ll leave with a call plan and your monthly cost.</span><span><b>$399 a month for 9 weekday hours + $2.99 per answered call</b> · <span class="nw">Month-to-month</span> · <span class="nw">No setup fee</span></span></p>
+      <div class="cta-check"><a class="btn btn--outline" id="cvm-hero-cta" href="#missed-call-check" data-cvm-open>Get a missed-call check</a><p class="cta-check__note">We call your business line in your busy hours and email you what a caller hears. No cost.</p></div>
       <blockquote class="quote-mini"><q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes.</q><cite><b>Omar Abouhussein</b>, Owner, PestMaster of Naperville &amp; Wheaton, IL</cite></blockquote>
     </div>
     <figure class="scene">
@@ -551,6 +577,62 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
   <div class="wrap">
     <h2 class="sec-title" id="faq-h">Questions owners ask</h2>
     <details><summary>Are the people answering real?</summary><p>Yes. Every call is answered by a real, trained person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.</p></details><details><summary>Do we need the CRM add-on to book visits?</summary><p>No. Booking is included, and booking details reach your office by text or email. With CRM entry ($99 a month), a person enters customer details, notes and bookings in your system by hand, using access you grant and can remove at any time.</p></details><details><summary>How do billing and cancelling work?</summary><p>Your first month’s fee is due when you sign, and onboarding starts once it’s paid. After that, on the same day each month, you pay the coming month’s fee plus the previous month’s call charges.</p><p>Before your start date, cancelling takes effect at once. Your first payment is refunded in full if onboarding hasn’t begun; if it has, that payment is kept and nothing more is due. If we cancel or can’t provide the service before your start date, you get a full refund.</p><p>After your start date, either of us can cancel by email. The last charge is pro-rated by the day, and one final charge covers any calls not yet billed.</p><p>If a charge fails, we tell you by email. If it isn’t paid within 7 days, we may pause the service until it is, and the monthly fee continues during a pause.</p></details><details><summary>What do you need from us to start?</summary><p>Your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. We’ll walk you through it during setup.</p></details>
+  </div>
+</section>
+<!-- Missed-call check (27 Dec 2026, owner brief): the second, no-cost step. Same send.php as the booking form with
+     lead_type=missed_call_check; it never goes to the calendar page. -->
+<section class="check on-light" id="missed-call-check" aria-labelledby="cvm-title">
+  <div class="wrap">
+    <div class="check-head">
+      <h2 class="sec-title" id="cvm-title" tabindex="-1">What does your caller hear when you can’t pick up?</h2>
+      <p class="sec-lede" id="cvm-intro">Tell us your busiest hours. We call your business line up to three times, then email you a short report within 2 business days of the last call. No cost and no obligation.</p>
+    </div>
+    <div class="panel check-panel">
+      <form class="cv3b-form" id="cvm-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cvm-title" aria-describedby="cvm-intro">
+        <div class="cv3b-field">
+          <label class="cv3b-label" for="cvm-name">Your name</label>
+          <p class="cv3b-field__error" id="cvm-name-error" hidden></p>
+          <input class="cv3b-input" id="cvm-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="cvm-name-error">
+        </div>
+        <div class="cv3b-field">
+          <label class="cv3b-label" for="cvm-business">Pest control company (as on Google)</label>
+          <p class="cv3b-field__error" id="cvm-business-error" hidden></p>
+          <input class="cv3b-input" id="cvm-business" name="business" type="text" autocomplete="organization" minlength="2" maxlength="120" required aria-describedby="cvm-business-error">
+        </div>
+        <div class="cv3b-field">
+          <label class="cv3b-label" for="cvm-phone">Business phone number to call</label>
+          <p class="cv3b-field__error" id="cvm-phone-error" hidden></p>
+          <input class="cv3b-input" id="cvm-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cvm-phone-error">
+        </div>
+        <div class="cv3b-field">
+          <label class="cv3b-label" for="cvm-busy_hours">Busiest hours and time zone</label>
+          <p class="cv3b-field__error" id="cvm-busy_hours-error" hidden></p>
+          <input class="cv3b-input" id="cvm-busy_hours" name="busy_hours" type="text" autocomplete="off" minlength="3" maxlength="160" required aria-describedby="cvm-busy_hours-error">
+        </div>
+        <div class="cv3b-field">
+          <label class="cv3b-label" for="cvm-email">Email for the report</label>
+          <p class="cv3b-field__error" id="cvm-email-error" hidden></p>
+          <input class="cv3b-input" id="cvm-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="120" required aria-describedby="cvm-email-error cvm-email-hint">
+          <p class="cv3b-field__hint" id="cvm-email-hint" hidden></p>
+        </div>
+          <div class="cv3b-hp" aria-hidden="true"><label for="cvm-website">Leave this field empty</label><input id="cvm-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <input type="hidden" name="lead_type" value="missed_call_check">
+          <input type="hidden" name="page_url" value="">
+          <input type="hidden" name="utm_source" value="">
+          <input type="hidden" name="utm_medium" value="">
+          <input type="hidden" name="utm_campaign" value="">
+          <input type="hidden" name="utm_term" value="">
+          <input type="hidden" name="utm_content" value="">
+          <input type="hidden" name="gclid" value="">
+          <input type="hidden" name="gbraid" value="">
+          <input type="hidden" name="wbraid" value="">
+          <input type="hidden" name="fbclid" value="">
+          <p><button class="btn btn--navy" id="cvm-submit" type="submit">Request my missed-call check</button></p>
+          <p class="cv3b-consent">By continuing, you agree we can call this number for the check and contact you about the result. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <p class="cv3b-form__alert" id="cvm-form-alert" role="alert" hidden></p>
+      </form>
+      <p class="check-done" id="cvm-done" role="status" tabindex="-1" hidden>Your missed-call check is requested. We’ll call in your busy hours and email the report within 2 business days of the last call.</p>
+    </div>
   </div>
 </section>
 <section class="book" id="book" aria-labelledby="cv3b-book-title">

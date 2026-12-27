@@ -379,3 +379,28 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 .cta-note b{color:#fff;font-weight:700}
 @media (max-width:899px){.cta-note{margin-top:10px;font-size:14px}}
 .cta-note span.nw{display:inline;white-space:nowrap}
+/* 27 Dec 2026 (owner brief): the service name above the headline, at least 16px on phones and 18px on desktop. */
+.hero .eyebrow{font-size:18px;letter-spacing:.01em;line-height:1.3;text-wrap:balance}
+@media (max-width:899px){.hero .eyebrow{font-size:16px;letter-spacing:0}}
+/* 27 Dec 2026 (owner brief): missed-call check, the second step. Yellow stays for booking only: outline in the hero, navy in its form. */
+.btn--outline{background:transparent;color:#fff;border:2px solid #9fb0e6}
+.btn--outline:hover{background:var(--brand-2);border-color:#fff;color:#fff}
+.btn--navy{background:var(--brand);color:#fff}
+.btn--navy:hover{background:var(--brand-line);color:#fff}
+.cta-check{margin-top:18px}
+.cta-check__note{margin-top:8px;font-size:15px;line-height:1.5;color:#c3cbea}
+.check{background:var(--bg)}
+.check .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.check h2{text-wrap:balance}
+.check-panel .btn{padding-left:12px;padding-right:12px;text-wrap:balance}
+.check-panel{min-width:0;border:1px solid var(--line);box-shadow:0 16px 36px rgba(4,10,35,.1)}
+.check-done{font-size:20px;line-height:1.45;font-weight:700;color:var(--ink);padding-left:18px;border-left:4px solid var(--ok)}
+.check-done:focus{outline:none}
+@media (max-width:899px){
+  .cta-check{margin-top:14px}
+  .cta-check .btn{width:100%}
+  .cta-check__note{font-size:14px;margin-top:6px}
+  .check .wrap{grid-template-columns:1fr;gap:20px}
+  .check .sec-lede{font-size:17px}
+}
+@media (max-width:360px){.copy .cta-check{order:4}}
