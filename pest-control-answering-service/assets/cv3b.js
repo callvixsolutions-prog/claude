@@ -4,7 +4,10 @@
  *   - Every "Book a call" / "Book a 20-minute call" button scrolls to the lead form and focuses its first field.
  *   - The lead form (a normal HTML form that posts to send.php without JavaScript): inline validation, then a
  *     JSON send to send.php; the move to /schedule/ happens only after send.php answers "accepted".
- *   - The missed-call check (27 Dec 2026, owner brief): a second form in #missed-call-check that uses the same send.php,
+ *   - The booking form is on the page twice (29 Dec 2026): in the first screen (ids cv3b-*) and in #missed-call-check (ids
+ *     cv3b2-*). Both run the same code below; one accepted request is counted once, whichever copy sent it, and the other
+ *     copy then shows the same finished state.
+ *   - The missed-call check (27 Dec 2026, owner brief): the other tab in #missed-call-check. It uses the same send.php,
  *     checks and retries with lead_type=missed_call_check, and shows its answer on the page (never the calendar).
  *   - The phone-only sticky button and the explainer video: an unlisted YouTube video (youtube-nocookie player)
  *     that loads when the visitor scrolls near it, so one tap plays it; falls back to the self-hosted MP4.
@@ -16,6 +19,8 @@
  *                                          in a field, 13 Dec 2026), details_sent (form accepted)
  *   generate_lead         {cta_location}   once per accepted submission, only after send.php answers "accepted"
  *                                          A missed-call check sends cta_location and lead_type = missed_call_check
+ *   form_place            hero | bottom    which copy of the booking form, on its callvix_booking_step, generate_lead and
+ *                                          callvix_lp_form_error events (data layer only; never sent to send.php)
  *   callvix_video_play                     once per page view
  *   callvix_video_progress {video_percent} 50 and 100, once each per page view (retargeting video viewers)
  * generate_lead carries event_id = the submission id; the same id goes to send.php, which uses it to recognise retries
@@ -59,7 +64,7 @@
   function record(name, params, extra) {
     try {
       var p = { event: name, page_path: location.pathname, link_location: undefined, cta_location: undefined,
-        file_name: undefined, booking_step: undefined, booking_method: undefined, event_id: undefined, video_percent: undefined, lead_type: undefined };
+        file_name: undefined, booking_step: undefined, booking_method: undefined, event_id: undefined, video_percent: undefined, lead_type: undefined, form_place: undefined };
       if (params) Object.keys(params).forEach(function (k) { if (params[k]) p[k] = params[k]; });
       if (extra) Object.keys(extra).forEach(function (k) { p[k] = extra[k]; });
       (window.dataLayer = window.dataLayer || []).push(p);
@@ -133,43 +138,22 @@
     lead.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     // Phones and tablets: focus the form's title, not the first field, so the keyboard doesn't pop up mid-scroll
     // (screen readers still land on the form). Mouse and keyboard users go straight to the first field.
-    if (touchOnly && leadTitle) leadTitle.focus({ preventScroll: true });
+    var saved = $('#cv3b-saved');
+    if (saved && !saved.hidden) saved.focus({ preventScroll: true });
+    else if (touchOnly && leadTitle) leadTitle.focus({ preventScroll: true });
     else if (firstField) { autoFocus = true; firstField.focus({ preventScroll: true }); autoFocus = false; }
   });
 
   /* ---------------- lead form ---------------- */
   if (form) {
-    form.noValidate = true;                  // the script's own messages replace the browser's bubbles
-    var submit = $('#cv3b-submit'), alertBox = $('#cv3b-form-alert');
     var pageUrl = location.origin + location.pathname;
-    form.elements.page_url.value = pageUrl;
-    TRACKING.forEach(function (k) { if (form.elements[k]) form.elements[k].value = (query[k] || '').slice(0, 200); });
+    var copies = [];                         // the booking form's copies, filled by attach() below
 
     // Time since the page loaded (not since the first click in the form: autofill can complete the form in a
     // second, and send.php treats anything under 3 s as a bot).
     // formStarted/formEdited have their own names: the video code below has its own `started` in this same function
     // scope (var), and sharing it lost details_started whenever the video had started first (found 13 Dec 2026).
     var openedAt = Date.now(), formStarted = false, formEdited = false, busy = false;
-    // details_started: the visitor's own first click, tap or tab into the form. The focus a booking button puts on
-    // the first field (mouse and keyboard users) is not counted, so it no longer fires for people who never use the form.
-    var markStarted = function () {
-      if (formStarted) return;
-      formStarted = true;
-      record('callvix_booking_step', { booking_step: 'details_started', cta_location: lastCta });
-    };
-    form.addEventListener('focusin', function () { if (!autoFocus) markStarted(); });
-    form.addEventListener('pointerdown', markStarted);
-    // details_edited: the first time a visible field actually gets a value (typing, paste or autofill).
-    form.addEventListener('input', function (e) {
-      var t = e.target;
-      // The optional SMS checkbox always has a value, so ticking it never counts as typing details (23 Dec 2026).
-      if (!t || t.type === 'hidden' || t.type === 'checkbox' || t.name === 'website' || !String(t.value || '').trim()) return;
-      markStarted();
-      if (formEdited) return;
-      formEdited = true;
-      record('callvix_booking_step', { booking_step: 'details_edited', cta_location: lastCta });
-    });
-
     var digits = function (v) { var d = String(v || '').replace(/\D/g, ''); return d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d; };
     var isPhone = function (v) { return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits(v)); };
     var isEmail = function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v) && v.length <= 120; };
@@ -180,33 +164,21 @@
       email: function (v) { return isEmail(v) ? '' : 'Please enter an email address, like name@company.com.'; }
     };
     var ICON = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>';
-    function show(name, msg) { showIn(form, 'cv3b-', name, msg); }
     function showIn(f, prefix, name, msg) {
       var input = f.elements[name], err = document.getElementById(prefix + name + '-error');
       if (!input || !err) return;
       if (msg) {
-        if (!input.hasAttribute('aria-invalid')) note('callvix_lp_form_error', { form: f === form ? 'booking' : 'missed_call_check', field: name });
+        if (!input.hasAttribute('aria-invalid')) note('callvix_lp_form_error', { form: prefix === 'cvm-' ? 'missed_call_check' : 'booking', field: name, form_place: f.getAttribute('data-place') || undefined });
         input.setAttribute('aria-invalid', 'true');
         err.innerHTML = ICON; err.appendChild(document.createTextNode(msg)); err.hidden = false;
       } else {
         input.removeAttribute('aria-invalid'); err.textContent = ''; err.hidden = true;
       }
     }
-    function check(name) { var msg = CHECKS[name](form.elements[name].value.trim()); show(name, msg); return !msg; }
     // Screen readers hear an error that appears when a field is left (12 Nov 2026). On "Continue" the first wrong
     // field gets focus instead, and its error is read with it (aria-describedby), so nothing is announced twice.
     var live = document.getElementById('cv3b-field-live');
     function announce(text) { if (!live) return; live.textContent = ''; window.setTimeout(function () { live.textContent = text; }, 60); }
-    Object.keys(CHECKS).forEach(function (name) {
-      var input = form.elements[name];
-      // Checked when the visitor leaves a field (never on each keystroke); an error clears as soon as it's fixed.
-      input.addEventListener('blur', function () {
-        if (!input.value.trim() && !input.hasAttribute('aria-invalid')) return;
-        var wasWrong = input.hasAttribute('aria-invalid');
-        if (!check(name) && !wasWrong) announce(CHECKS[name](input.value.trim()));
-      });
-      input.addEventListener('input', function () { if (input.hasAttribute('aria-invalid')) check(name); });
-    });
 
     /* "Did you mean …@gmail.com?" (12 Nov 2026): a hint under the email field for a likely typo in a common address
        (gmial.com, gmail.con). Only a suggestion: the form is never blocked by it, and a tap on it fills the address. */
@@ -239,7 +211,6 @@
       var fixed = domain.replace(/\.(con|cmo|cpm|vom|xom|ocm|comm|coom)$/, '.com').replace(/\.(nte|ner|nett)$/, '.net').replace(/\.(ogr|orgg)$/, '.org');
       return fixed !== domain ? local + '@' + fixed : '';
     }
-    var emailInput = form.elements.email, hint = document.getElementById('cv3b-email-hint');
     function updateHint(emailInput, hint, check) {
       var v = emailInput.value.trim(), s = isEmail(v) || /@[^\s@]+$/.test(v) ? suggestEmail(v) : '';
       if (!s) { hint.hidden = true; hint.textContent = ''; return; }
@@ -249,7 +220,7 @@
       hint.appendChild(use); hint.appendChild(document.createTextNode('?'));
       if (hint.hidden) { hint.hidden = false; announce('Did you mean ' + s + '?'); }
     }
-    function tidyInputs(emailInput, hint, check, phone) {   // used by both forms
+    function tidyInputs(emailInput, hint, check, phone) {   // used by all the forms
       if (emailInput && hint) {
         emailInput.addEventListener('blur', function () { updateHint(emailInput, hint, check); });
         emailInput.addEventListener('input', function () { if (!hint.hidden) { hint.hidden = true; hint.textContent = ''; } });
@@ -259,18 +230,17 @@
         if (/^\d{10}$/.test(d)) phone.value = '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
       });
     }
-    tidyInputs(emailInput, hint, check, form.elements.phone);
 
     /* One submission = one id, reused on every retry and on a second press with the same details, so send.php
        recognises repeats and the conversion is counted once. Different details make a new submission. */
-    function fingerprint() {
+    function fingerprint(form) {
       return ['name', 'business', 'email'].map(function (k) { return form.elements[k].value.trim().toLowerCase(); })
         .concat(digits(form.elements.phone.value)).join('|');
     }
     function readSub() { try { var v = JSON.parse(stored('cvx_lead_sub') || 'null'); return v && v.id && v.fp ? v : null; } catch (e) { return null; } }
     function newId() { return 'lead.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 8); }
 
-    function payload(id) {
+    function payload(form, id) {
       var p = {};
       ['name', 'business', 'email', 'website', 'page_url'].concat(TRACKING).forEach(function (k) { p[k] = (form.elements[k] ? form.elements[k].value : '').trim(); });
       p.phone = digits(form.elements.phone.value);
@@ -336,10 +306,12 @@
       store('cvx_calendar_return', JSON.stringify(handoff));
       location.assign(SCHEDULE + utmQuery());
     }
-    function countLead(p) {
+    var counted = {};                        // the same rule as cvx_lp_lead_ids when the browser blocks storage
+    function countLead(p, place) {
       // Once per accepted submission id (a second press with the same details goes straight to the calendar).
       var ids = (stored('cvx_lp_lead_ids') || '').split(' ');
-      if (ids.indexOf(p.event_id) !== -1) { window.setTimeout(goToCalendar, 0); return; }
+      if (counted[p.event_id] || ids.indexOf(p.event_id) !== -1) { window.setTimeout(goToCalendar, 0); return; }
+      counted[p.event_id] = true;
       store('cvx_lp_lead_ids', ids.concat(p.event_id).join(' ').trim());
       // The page shares its data layer with multiple Google containers. Only the
       // container running both Ads tags can finish the handoff early.
@@ -360,61 +332,135 @@
       try {
         var ud = { phone_number: '+1' + p.phone }; if (p.email) ud.email = p.email.toLowerCase();
         (window.dataLayer = window.dataLayer || []).push({ user_data: ud });
-        record('callvix_booking_step', { booking_step: 'details_sent', cta_location: lastCta });
-        record('generate_lead', { cta_location: lastCta, event_id: p.event_id }, { eventCallback: onTagsComplete, eventTimeout: 1700 });
+        record('callvix_booking_step', { booking_step: 'details_sent', cta_location: lastCta, form_place: place });
+        record('generate_lead', { cta_location: lastCta, event_id: p.event_id, form_place: place }, { eventCallback: onTagsComplete, eventTimeout: 1700 });
         noteLeadType('booking');
         window.dataLayer.push({ user_data: undefined });
       } catch (e) { /* measurement must never block the visitor */ }
     }
 
-    function say(text) { alertBox.textContent = text; alertBox.hidden = !text; }
-    function ready(label) { busy = false; submit.disabled = false; submit.removeAttribute('aria-busy'); submit.textContent = label || 'Continue to pick a time'; }
+    /* ---------------- the booking form, once per copy ---------------- */
+    function attach(form) {
+      var prefix = form.id.replace(/form$/, ''), place = form.getAttribute('data-place') || 'hero';
+      var submit = document.getElementById(prefix + 'submit'), alertBox = document.getElementById(prefix + 'form-alert');
+      var title = document.getElementById(prefix + 'lead-title'), intro = document.getElementById(prefix + 'lead-intro');
+      form.noValidate = true;                // the script's own messages replace the browser's bubbles
+      form.elements.page_url.value = pageUrl;
+      TRACKING.forEach(function (k) { if (form.elements[k]) form.elements[k].value = (query[k] || '').slice(0, 200); });
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (busy) return;
-      var bad = Object.keys(CHECKS).filter(function (name) { return !check(name); });
-      if (bad.length) { form.elements[bad[0]].focus(); return; }
-      var fp = fingerprint(), sub = readSub();
-      if (!sub || sub.fp !== fp) { sub = { id: newId(), fp: fp, done: false }; store('cvx_lead_sub', JSON.stringify(sub)); }
-      var name = form.elements.name.value.trim();
-      store('cvx_lead_first', name.split(/\s+/)[0].slice(0, 40));
-      store('cvx_lead_name', name.slice(0, 80));
-      store('cvx_lead_email', form.elements.email.value.trim().slice(0, 120));
-      var p = payload(sub.id);
-      if (sub.done) { store('lead_ok', '1'); countLead(p); return; }   // already accepted: no second send
-      busy = true; say('');
-      submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.textContent = 'Sending…';
-      var slow = function () { say('Still sending your details. Please keep this page open.'); };
-      var slowTimer = window.setTimeout(slow, SLOW_MS);   // a slow answer, or a retry, shows the same message
-      sendLead(p, slow).then(function (outcome) {
-        window.clearTimeout(slowTimer);
-        if (outcome === 'accepted') {
-          sub.done = true; store('cvx_lead_sub', JSON.stringify(sub));
-          say(''); submit.textContent = 'Sent. Opening the calendar…';
-          store('lead_ok', '1');               // the calendar page lets this tab in from now on
-          countLead(p);
-          return;
-        }
-        if (outcome && outcome.invalid) {
-          // The server disagreed with a field: show it and keep everything the visitor typed.
-          var fields = outcome.invalid.filter(function (f) { return CHECKS[f]; });
-          fields.forEach(function (f) { show(f, CHECKS[f]('') || 'Please check this field.'); });
-          say(fields.length ? '' : 'Something didn’t go through. Please check your details and try again.');
-          ready();
-          if (fields.length) form.elements[fields[0]].focus();
-          return;
-        }
-        if (outcome === 'rejected') { store('lead_ok', '1'); goToCalendar(); return; }   // spam check: no lead, no conversion
-        if (outcome === 'limited') {
-          say('We’ve had several requests from your connection in the last hour, so this one didn’t go through. Your details are still here: please try again later, or call us at ' + PHONE + '.');
-          ready('Try again');
-          return;
-        }
-        say('We couldn’t send your details just now. They’re still here: please press “Try again” in a minute, or call us at ' + PHONE + '.');
-        ready('Try again');
+      // details_started: the visitor's own first click, tap or tab into the form. The focus a booking button puts on
+      // the first field (mouse and keyboard users) is not counted, so it no longer fires for people who never use the form.
+      // Once per page view, whichever copy is used first.
+      function markStarted() {
+        if (formStarted) return;
+        formStarted = true;
+        record('callvix_booking_step', { booking_step: 'details_started', cta_location: lastCta, form_place: place });
+      }
+      form.addEventListener('focusin', function () { if (!autoFocus) markStarted(); });
+      form.addEventListener('pointerdown', markStarted);
+      // details_edited: the first time a visible field actually gets a value (typing, paste or autofill).
+      form.addEventListener('input', function (e) {
+        var t = e.target;
+        // The optional SMS checkbox always has a value, so ticking it never counts as typing details (23 Dec 2026).
+        if (!t || t.type === 'hidden' || t.type === 'checkbox' || t.name === 'website' || !String(t.value || '').trim()) return;
+        markStarted();
+        if (formEdited) return;
+        formEdited = true;
+        record('callvix_booking_step', { booking_step: 'details_edited', cta_location: lastCta, form_place: place });
       });
-    });
+
+      function show(name, msg) { showIn(form, prefix, name, msg); }
+      function check(name) { var msg = CHECKS[name](form.elements[name].value.trim()); show(name, msg); return !msg; }
+      Object.keys(CHECKS).forEach(function (name) {
+        var input = form.elements[name];
+        // Checked when the visitor leaves a field (never on each keystroke); an error clears as soon as it's fixed.
+        input.addEventListener('blur', function () {
+          if (!input.value.trim() && !input.hasAttribute('aria-invalid')) return;
+          var wasWrong = input.hasAttribute('aria-invalid');
+          if (!check(name) && !wasWrong) announce(CHECKS[name](input.value.trim()));
+        });
+        input.addEventListener('input', function () { if (input.hasAttribute('aria-invalid')) check(name); });
+      });
+      tidyInputs(form.elements.email, document.getElementById(prefix + 'email-hint'), check, form.elements.phone);
+
+      function say(text) { alertBox.textContent = text; alertBox.hidden = !text; }
+      function ready(label) { busy = false; submit.disabled = false; submit.removeAttribute('aria-busy'); submit.textContent = label || 'Continue to pick a time'; }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (busy) { if (!submit.disabled) say('Still sending your details. Please keep this page open.'); return; }   // the other copy is sending
+        var bad = Object.keys(CHECKS).filter(function (name) { return !check(name); });
+        if (bad.length) { form.elements[bad[0]].focus(); return; }
+        var fp = fingerprint(form), sub = readSub();
+        if (!sub || sub.fp !== fp) { sub = { id: newId(), fp: fp, done: false }; store('cvx_lead_sub', JSON.stringify(sub)); }
+        var name = form.elements.name.value.trim();
+        store('cvx_lead_first', name.split(/\s+/)[0].slice(0, 40));
+        store('cvx_lead_name', name.slice(0, 80));
+        store('cvx_lead_email', form.elements.email.value.trim().slice(0, 120));
+        var p = payload(form, sub.id);
+        if (sub.done) { store('lead_ok', '1'); countLead(p, place); return; }   // already accepted: no second send
+        busy = true; say('');
+        submit.disabled = true; submit.setAttribute('aria-busy', 'true'); submit.textContent = 'Sending…';
+        var slow = function () { say('Still sending your details. Please keep this page open.'); };
+        var slowTimer = window.setTimeout(slow, SLOW_MS);   // a slow answer, or a retry, shows the same message
+        sendLead(p, slow).then(function (outcome) {
+          window.clearTimeout(slowTimer);
+          if (outcome === 'accepted') {
+            sub.done = true; store('cvx_lead_sub', JSON.stringify(sub));
+            say(''); submit.textContent = 'Sent. Opening the calendar…';
+            store('lead_ok', '1');             // the calendar page lets this tab in from now on
+            copies.forEach(function (c) { if (c.form !== form) c.finish(); });
+            countLead(p, place);
+            return;
+          }
+          if (outcome && outcome.invalid) {
+            // The server disagreed with a field: show it and keep everything the visitor typed.
+            var fields = outcome.invalid.filter(function (f) { return CHECKS[f]; });
+            fields.forEach(function (f) { show(f, CHECKS[f]('') || 'Please check this field.'); });
+            say(fields.length ? '' : 'Something didn’t go through. Please check your details and try again.');
+            ready();
+            if (fields.length) form.elements[fields[0]].focus();
+            return;
+          }
+          if (outcome === 'rejected') { store('lead_ok', '1'); goToCalendar(); return; }   // spam check: no lead, no conversion
+          if (outcome === 'limited') {
+            say('We’ve had several requests from your connection in the last hour, so this one didn’t go through. Your details are still here: please try again later, or call us at ' + PHONE + '.');
+            ready('Try again');
+            return;
+          }
+          say('We couldn’t send your details just now. They’re still here: please press “Try again” in a minute, or call us at ' + PHONE + '.');
+          ready('Try again');
+        });
+      });
+
+      /* Finished state: shown instead of the form in the copy that wasn't used, and in both when the visitor comes back to
+         this page (refresh, back button). Nothing is sent or counted by it. */
+      var box = null;
+      function finish() {
+        var sub = readSub(), booked = !!sub && stored('cvx_lp_booked') === sub.id;
+        if (!box) {
+          box = document.createElement('div'); box.className = 'cv3b-saved'; box.id = prefix + 'saved'; box.tabIndex = -1;
+          title.after(box);
+        }
+        box.innerHTML = '<p></p>'; box.hidden = false;
+        box.firstChild.textContent = booked ? 'You’re booked. Your calendar invite is on its way to your email, with the time and how to join the call.' : 'Your details are saved. Pick a time that suits you.';
+        if (!booked) {
+          var go = document.createElement('a'); go.className = 'btn btn--book'; go.href = SCHEDULE; go.textContent = 'Pick a time';
+          go.addEventListener('click', function (e) { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); goToCalendar(); } });
+          box.appendChild(go);
+        }
+        var again = document.createElement('button'); again.type = 'button'; again.className = 'cv3b-saved__again'; again.textContent = 'Use different details';
+        again.addEventListener('click', function () { copies.forEach(function (c) { c.reopen(); }); form.elements.name.focus(); });
+        box.appendChild(again);
+        form.hidden = true; if (intro) intro.hidden = true;
+      }
+      function reopen() { if (box) box.hidden = true; form.hidden = false; if (intro) intro.hidden = false; say(''); ready(); }
+      copies.push({ form: form, finish: finish, reopen: reopen });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#cv3b-form, #cv3b2-form'), attach);
+    function showFinished() { var sub = readSub(); if (sub && sub.done && stored('lead_ok') === '1') copies.forEach(function (c) { c.finish(); }); }
+    showFinished();
+    window.addEventListener('pageshow', function (e) { if (e.persisted) showFinished(); });   // back button: the page comes back as it was left
 
     /* ---------------- missed-call check (27 Dec 2026, owner brief) ----------------
        The second form. It shares sendLead (retries, one id per submission) with the booking form, but keeps its own id,
@@ -422,7 +468,33 @@
     var checkForm = $('#cvm-form');
     if (checkForm) (function () {
       var CTA = 'missed_call_check';
-      var section = $('#missed-call-check'), title = $('#cvm-title'), done = $('#cvm-done');
+      var card = $('#start-card') || $('#missed-call-check'), title = $('#cvm-title'), done = $('#cvm-done');
+      var tabs = $('#start-tabs');
+      /* The two tabs (29 Dec 2026). Without this script both forms show and the tab buttons stay hidden. */
+      function pick(id, focus) {
+        if (!tabs) return;
+        Array.prototype.forEach.call(tabs.children, function (t) {
+          var on = t.id === id;
+          t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+          if (on && focus) t.focus();
+        });
+      }
+      if (tabs) {
+        tabs.hidden = false; pick('tab-book');
+        tabs.addEventListener('click', function (e) { var t = e.target.closest('[role=tab]'); if (t) pick(t.id); });
+        tabs.addEventListener('keydown', function (e) {
+          var id = { ArrowLeft: 1, ArrowRight: 1 }[e.key] ? (e.target.id === 'tab-book' ? 'tab-check' : 'tab-book') : e.key === 'Home' ? 'tab-book' : e.key === 'End' ? 'tab-check' : '';
+          if (id) { e.preventDefault(); pick(id, true); }
+        });
+        // Links and old ads that point at #missed-call-check open its tab, with the form (not only the section) in view.
+        var fromHash = function () { if (location.hash === '#missed-call-check') { pick('tab-check'); card.scrollIntoView({ behavior: 'instant', block: 'start' }); } };
+        fromHash(); window.addEventListener('hashchange', fromHash);
+        // Once the page has loaded the browser scrolls to the section itself; put the form back in view, unless the visitor has moved.
+        var moved = false;
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { window.addEventListener(n, function () { moved = true; }, { passive: true, once: true }); });
+        window.addEventListener('load', function () { window.setTimeout(function () { if (!moved) fromHash(); }, 60); });
+      }
       var button = $('#cvm-submit'), alertLine = $('#cvm-form-alert'), sending = false;
       var el = checkForm.elements, LABEL = button.textContent;
       var RULES = {
@@ -449,8 +521,16 @@
       // The browser's time zone goes with the answer (29 Dec 2026), so nobody has to type it. No zone = an optional field.
       var zone = '', zoneLine = $('#cvm-zone');
       try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
-      if (zone) { zoneLine.textContent = 'Times are in your time zone: ' + zone.replace(/_/g, ' '); zoneLine.hidden = false; }
+      if (zone) { zoneLine.textContent = 'Times are in your time zone: ' + (zoneName(zone) || zone.replace(/_/g, ' ')); zoneLine.hidden = false; }
       else $('#cvm-zone-field').hidden = false;
+      // "America/Chicago" reads as "Central Time". Only the line on the page changes; the request carries the same value as before.
+      function zoneName(tz) {
+        try {
+          var name = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'longGeneric' }).formatToParts(new Date())
+            .filter(function (x) { return x.type === 'timeZoneName'; })[0].value;
+          return /^(GMT|UTC)/.test(name) ? '' : name;
+        } catch (e) { return ''; }             // older browsers don't know "longGeneric"
+      }
       function busyHours() {
         var where = zone || el.time_zone.value.trim();
         return el.busy_hours.value + (where ? ', ' + where : '');
@@ -461,14 +541,15 @@
         if (focus) done.focus();
       }
       // A refresh after success shows the same message, not an empty form (nothing is sent or counted again).
-      if (stored('cvx_check_done') === '1') finish(false);
+      if (stored('cvx_check_done') === '1') { finish(false); pick('tab-check'); }
 
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('[data-cvm-open]');
         if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         record('callvix_cta_click', { cta_location: CTA });
-        section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        pick('tab-check');
+        card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
         (!done.hidden ? done : touchOnly ? title : el.name).focus({ preventScroll: true });   // same rule as the booking buttons
       });
 

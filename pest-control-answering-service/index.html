@@ -348,16 +348,41 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 
 /* ==== Two ways to start ==== */
 
-.check{background:var(--bg)}
-.check .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-.check h2{text-wrap:balance}
-.check-panel .btn{padding-left:12px;padding-right:12px;text-wrap:balance}
-.check-panel{min-width:0;border:1px solid var(--line);box-shadow:0 16px 36px rgba(4,10,35,.1)}
-.check-done{font-size:20px;line-height:1.45;font-weight:700;color:var(--ink);padding-left:18px;border-left:4px solid var(--ok)}
-.check-done:focus{outline:none}
+.ways .wrap{display:flex;gap:56px;align-items:flex-start}
+.ways__text{flex:1 1 400px;min-width:0}
+.ways .sec-title{font-size:44px}
+.ways__list{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:18px}
+.ways__list li{position:relative;padding-left:52px}
+.ways__n{position:absolute;left:0;top:0;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:17px;font-weight:800;background:var(--accent);color:var(--accent-ink)}
+.ways__list li+li .ways__n{background:none;border:2px solid var(--sky);color:var(--sky)}
+.ways__list h3{font-size:19px;line-height:1.5;letter-spacing:-.01em;color:#fff}
+.ways__list p{margin-top:4px;font-size:16px}
+.book-qual{margin-top:30px;font-size:14px;color:#b9c4e6}
+.cv3b-mail{margin-top:10px;font-size:15px}
+.cv3b-mail a{display:inline-block;padding:4px 0;color:var(--accent);font-weight:700}
+.start-card{flex:0 1 460px;min-width:400px;padding:10px 28px 26px}
+.start-card h3{margin-top:20px;font-size:22px;line-height:1.25}
+.start-card .cv3b-consent{margin-top:12px}
+.tabs{display:flex;gap:8px;margin:0 -18px;padding:8px;background:#eef0f6;border-radius:12px}
+.tabs button{flex:1;min-height:44px;padding:6px 8px;border:0;border-radius:9px;background:none;color:var(--body);font:700 15px/1.2 var(--sans);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.tabs button:focus-visible{outline-offset:2px}
+[role=tabpanel]:focus{outline:none}
+.cv3b-saved{margin-top:16px;padding:16px 18px;border-left:4px solid var(--ok);background:var(--bg);border-radius:10px}
+.cv3b-saved:focus,.check-done:focus{outline:none}
+.cv3b-saved p,.check-done{font-size:17px;line-height:1.45;font-weight:700}
+.cv3b-saved__again{display:block;min-height:44px;margin:6px auto 0;padding:8px;border:0;background:none;color:var(--teal);font:600 15px/1.2 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.check-done{margin-top:18px;padding-left:16px;border-left:4px solid var(--ok)}
 @media (max-width:899px){
-  .check .wrap{grid-template-columns:1fr;gap:20px}
-  .check .sec-lede{font-size:17px}
+  .ways .wrap{display:block}
+  .ways .sec-title{font-size:30px}
+  .start-card{min-width:0;max-width:560px;margin:32px auto 0;padding:10px 22px 24px}
+  .tabs{margin:0 -12px}
+}
+@media (max-width:380px){
+  .start-card{padding:10px 18px 22px}
+  .tabs{margin:0 -10px;gap:4px;padding:6px}
+  .tabs button{padding:6px 4px;font-size:14.5px}
 }
 
 /* ==== Phone bottom bar ==== */
@@ -651,54 +676,111 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 
 <!-- ==== Two ways to start ==== -->
 
-<!-- Missed-call check (27 Dec 2026, owner brief): the second, no-cost step. Same send.php as the booking form with
-     lead_type=missed_call_check; it never goes to the calendar page. -->
-<section class="check on-light" id="missed-call-check" aria-labelledby="cvm-title">
+<!-- Two ways to start: the second copy of the booking form and the missed-call check (27 Dec 2026, owner brief), as two
+     tabs in one card. Same send.php; the check sends lead_type=missed_call_check and never goes to the calendar page.
+     Without JavaScript the tab buttons stay hidden and both forms show. -->
+<section class="ways on-navy" id="missed-call-check" aria-labelledby="ways-h">
   <div class="wrap">
-    <div class="check-head">
-      <h2 class="sec-title" id="cvm-title" tabindex="-1">What does your caller hear when you can’t pick up?</h2>
-      <p class="sec-lede" id="cvm-intro">Tell us your busiest hours. We call your business line up to three times, then email you a short report within 2 business days of the last call. No cost and no obligation.</p>
+    <div class="ways__text">
+      <p class="sec-label">Two ways to start</p>
+      <h2 class="sec-title" id="ways-h">Stop sending new callers to voicemail.</h2>
+      <ul class="ways__list" role="list">
+        <li><span class="ways__n" aria-hidden="true">A</span><h3>Book a 20-minute call</h3><p>We walk through one of your real calls under your rules, settle your coverage window, and go over the fees that would apply to you.</p></li>
+        <li><span class="ways__n" aria-hidden="true">B</span><h3>Get a missed-call check</h3><p id="cvm-intro">Tell us your busiest hours. We call your business line up to three times, then email you a short report within 2 business days of the last call. No cost and no obligation.</p></li>
+      </ul>
+      <p class="book-qual">For U.S. pest control business owners and office teams. This is a service conversation, not a pest-treatment appointment.</p>
+      <p class="cv3b-mail">Prefer email? <a href="mailto:contact@callvixsolutions.com">contact@callvixsolutions.com</a></p>
     </div>
-    <div class="panel check-panel">
-      <form class="cv3b-form" id="cvm-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cvm-title" aria-describedby="cvm-intro">
-        <div class="cv3b-field">
-          <label class="cv3b-label" for="cvm-name">Your name</label>
-          <p class="cv3b-field__error" id="cvm-name-error" hidden></p>
-          <input class="cv3b-input" id="cvm-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="cvm-name-error">
-        </div>
-        <div class="cv3b-field">
-          <label class="cv3b-label" for="cvm-business">Pest control company (as on Google)</label>
-          <p class="cv3b-field__error" id="cvm-business-error" hidden></p>
-          <input class="cv3b-input" id="cvm-business" name="business" type="text" autocomplete="organization" minlength="2" maxlength="120" required aria-describedby="cvm-business-error">
-        </div>
-        <div class="cv3b-field">
-          <label class="cv3b-label" for="cvm-phone">Business phone number to call</label>
-          <p class="cv3b-field__error" id="cvm-phone-error" hidden></p>
-          <input class="cv3b-input" id="cvm-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cvm-phone-error">
-        </div>
-        <div class="cv3b-field">
-          <label class="cv3b-label" for="cvm-busy_hours">When is your phone busiest?</label>
-          <p class="cv3b-field__error" id="cvm-busy_hours-error" hidden></p>
-          <select class="cv3b-input" id="cvm-busy_hours" name="busy_hours" autocomplete="off" required aria-describedby="cvm-busy_hours-error cvm-zone">
-            <option value="">Choose a time of day</option>
-            <option>Mornings (8 to 11 am)</option>
-            <option>Midday (11 am to 2 pm)</option>
-            <option>Afternoons (2 to 5 pm)</option>
-            <option>Not sure, you choose</option>
-          </select>
-          <!-- The script fills in the browser's time zone; if it can't be read, it shows the optional field instead. -->
-          <p class="cv3b-field__hint" id="cvm-zone" hidden></p>
-        </div>
-        <div class="cv3b-field" id="cvm-zone-field" hidden>
-          <label class="cv3b-label" for="cvm-time_zone">Your time zone (optional)</label>
-          <input class="cv3b-input" id="cvm-time_zone" name="time_zone" type="text" autocomplete="off" maxlength="60">
-        </div>
-        <div class="cv3b-field">
-          <label class="cv3b-label" for="cvm-email">Email for the report</label>
-          <p class="cv3b-field__error" id="cvm-email-error" hidden></p>
-          <input class="cv3b-input" id="cvm-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required aria-describedby="cvm-email-error cvm-email-hint">
-          <p class="cv3b-field__hint" id="cvm-email-hint" hidden></p>
-        </div>
+    <div class="panel start-card" id="start-card">
+      <div class="tabs" id="start-tabs" role="tablist" aria-label="Two ways to start" hidden>
+        <button type="button" role="tab" id="tab-book" aria-controls="panel-book" aria-selected="true">Book a call</button>
+        <button type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Missed-call check</button>
+      </div>
+      <div id="panel-book" role="tabpanel" aria-labelledby="tab-book">
+        <h3 id="cv3b2-lead-title" tabindex="-1">Your details</h3>
+        <p class="intro" id="cv3b2-lead-intro">Enter your details, then choose a time for your 20-minute call.</p>
+        <form class="cv3b-form" id="cv3b2-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cv3b2-lead-title" aria-describedby="cv3b2-lead-intro" data-place="bottom">
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cv3b2-name">Your name</label>
+            <p class="cv3b-field__error" id="cv3b2-name-error" hidden></p>
+            <input class="cv3b-input" id="cv3b2-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="cv3b2-name-error">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cv3b2-business">Pest control company</label>
+            <p class="cv3b-field__error" id="cv3b2-business-error" hidden></p>
+            <input class="cv3b-input" id="cv3b2-business" name="business" type="text" autocomplete="organization" minlength="2" maxlength="120" required aria-describedby="cv3b2-business-error">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cv3b2-phone">Best phone number</label>
+            <p class="cv3b-field__error" id="cv3b2-phone-error" hidden></p>
+            <input class="cv3b-input" id="cv3b2-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cv3b2-phone-error">
+            <!-- SMS consent (23 Dec 2026, A2P 10DLC registration): optional, never pre-ticked, not needed to continue.
+                 send.php records sms_consent yes/no with the time; it is never sent for ad matching. -->
+            <div class="cv3b-check"><input id="cv3b2-sms" name="sms_consent" type="checkbox" value="yes"><label for="cv3b2-sms">I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our <a href="https://callvixsolutions.com/terms" target="_blank" rel="noopener">Terms</a> and <a href="https://callvixsolutions.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cv3b2-email">Email for the invitation</label>
+            <p class="cv3b-field__error" id="cv3b2-email-error" hidden></p>
+            <input class="cv3b-input" id="cv3b2-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required aria-describedby="cv3b2-email-error cv3b2-email-hint">
+            <p class="cv3b-field__hint" id="cv3b2-email-hint" hidden></p>
+          </div>
+          <div class="cv3b-hp" aria-hidden="true"><label for="cv3b2-website">Leave this field empty</label><input id="cv3b2-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <input type="hidden" name="page_url" value="">
+          <input type="hidden" name="utm_source" value="">
+          <input type="hidden" name="utm_medium" value="">
+          <input type="hidden" name="utm_campaign" value="">
+          <input type="hidden" name="utm_term" value="">
+          <input type="hidden" name="utm_content" value="">
+          <input type="hidden" name="gclid" value="">
+          <input type="hidden" name="gbraid" value="">
+          <input type="hidden" name="wbraid" value="">
+          <input type="hidden" name="fbclid" value="">
+          <button class="btn btn--book" id="cv3b2-submit" type="submit">Continue to pick a time</button>
+          <p class="cv3b-consent">By continuing, you agree we can call you about this request. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
+          <p class="cv3b-form__alert" id="cv3b2-form-alert" role="alert" hidden></p>
+        </form>
+      </div>
+      <div id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+        <h3 id="cvm-title" tabindex="-1">What does your caller hear when you can’t pick up?</h3>
+        <form class="cv3b-form" id="cvm-form" action="/pest-control-answering-service/send.php" method="POST" aria-labelledby="cvm-title" aria-describedby="cvm-intro">
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cvm-name">Your name</label>
+            <p class="cv3b-field__error" id="cvm-name-error" hidden></p>
+            <input class="cv3b-input" id="cvm-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="cvm-name-error">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cvm-business">Pest control company (as on Google)</label>
+            <p class="cv3b-field__error" id="cvm-business-error" hidden></p>
+            <input class="cv3b-input" id="cvm-business" name="business" type="text" autocomplete="organization" minlength="2" maxlength="120" required aria-describedby="cvm-business-error">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cvm-phone">Business phone number to call</label>
+            <p class="cv3b-field__error" id="cvm-phone-error" hidden></p>
+            <input class="cv3b-input" id="cvm-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required aria-describedby="cvm-phone-error">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cvm-busy_hours">When is your phone busiest?</label>
+            <p class="cv3b-field__error" id="cvm-busy_hours-error" hidden></p>
+            <select class="cv3b-input" id="cvm-busy_hours" name="busy_hours" autocomplete="off" required aria-describedby="cvm-busy_hours-error cvm-zone">
+              <option value="">Choose a time of day</option>
+              <option>Mornings (8 to 11 am)</option>
+              <option>Midday (11 am to 2 pm)</option>
+              <option>Afternoons (2 to 5 pm)</option>
+              <option>Not sure, you choose</option>
+            </select>
+            <!-- The script fills in the browser's time zone; if it can't be read, it shows the optional field instead. -->
+            <p class="cv3b-field__hint" id="cvm-zone" hidden></p>
+          </div>
+          <div class="cv3b-field" id="cvm-zone-field" hidden>
+            <label class="cv3b-label" for="cvm-time_zone">Your time zone (optional)</label>
+            <input class="cv3b-input" id="cvm-time_zone" name="time_zone" type="text" autocomplete="off" maxlength="60">
+          </div>
+          <div class="cv3b-field">
+            <label class="cv3b-label" for="cvm-email">Email for the report</label>
+            <p class="cv3b-field__error" id="cvm-email-error" hidden></p>
+            <input class="cv3b-input" id="cvm-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="120" required aria-describedby="cvm-email-error cvm-email-hint">
+            <p class="cv3b-field__hint" id="cvm-email-hint" hidden></p>
+          </div>
           <div class="cv3b-hp" aria-hidden="true"><label for="cvm-website">Leave this field empty</label><input id="cvm-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <input type="hidden" name="lead_type" value="missed_call_check">
           <input type="hidden" name="page_url" value="">
@@ -711,11 +793,12 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
           <input type="hidden" name="gbraid" value="">
           <input type="hidden" name="wbraid" value="">
           <input type="hidden" name="fbclid" value="">
-          <p><button class="btn btn--navy" id="cvm-submit" type="submit">Request my missed-call check</button></p>
+          <button class="btn btn--navy" id="cvm-submit" type="submit">Request my missed-call check</button>
           <p class="cv3b-consent">By continuing, you agree we can call this number for the check and contact you about the result. See our <a href="/privacy-policy">Privacy Policy</a>.</p>
           <p class="cv3b-form__alert" id="cvm-form-alert" role="alert" hidden></p>
-      </form>
-      <p class="check-done" id="cvm-done" role="status" tabindex="-1" hidden>Your missed-call check is requested. We’ll call in your busy hours and email the report within 2 business days of the last call.</p>
+        </form>
+        <p class="check-done" id="cvm-done" role="status" tabindex="-1" hidden>Your missed-call check is requested. We’ll call in your busy hours and email the report within 2 business days of the last call.</p>
+      </div>
     </div>
   </div>
 </section>

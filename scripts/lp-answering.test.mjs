@@ -126,14 +126,14 @@ test('form script: JSON send to send.php, lead counted only on "accepted", retri
   assert.match(JS, /if \(res\.status === 200 && j\.ok === true && j\.status === 'accepted' && j\.submission_id === p\.event_id\) return 'accepted';/);
   assert.match(JS, /if \(res\.status === 429\) return 'limited';/, '429 is never a success and never retried');
   const onAccepted = between(JS, "if (outcome === 'accepted') {", 'return;');
-  assert.match(onAccepted, /store\('lead_ok', '1'\);[\s\S]*countLead\(p\);/, 'the calendar and the conversion only after "accepted"');
-  assert.equal((JS.match(/countLead\(p\);/g) || []).length, 2, 'countLead: on accepted, and on a second press of an already-accepted submission');
-  assert.match(JS, /if \(sub\.done\) \{ store\('lead_ok', '1'\); countLead\(p\); return; \}/);
-  assert.match(JS, /if \(ids\.indexOf\(p\.event_id\) !== -1\) \{ window\.setTimeout\(goToCalendar, 0\); return; \}/, 'one conversion per submission id');
+  assert.match(onAccepted, /store\('lead_ok', '1'\);[\s\S]*countLead\(p, place\);/, 'the calendar and the conversion only after "accepted"');
+  assert.equal((JS.match(/countLead\(p, place\);/g) || []).length, 2, 'countLead: on accepted, and on a second press of an already-accepted submission');
+  assert.match(JS, /if \(sub\.done\) \{ store\('lead_ok', '1'\); countLead\(p, place\); return; \}/);
+  assert.match(JS, /if \(counted\[p\.event_id\] \|\| ids\.indexOf\(p\.event_id\) !== -1\) \{ window\.setTimeout\(goToCalendar, 0\); return; \}/, 'one conversion per submission id');
   assert.match(JS, /if \(!sub \|\| sub\.fp !== fp\) \{ sub = \{ id: newId\(\), fp: fp, done: false \};/, 'same details = same id; different details = a new submission');
   for (const k of ['cvx_lead_first', 'cvx_lead_name', 'cvx_lead_email']) assert.match(JS, new RegExp(`store\\('${k}'`), k);
   assert.match(JS, /store\('lead_ok', '1'\);/);
-  assert.match(JS, /record\('generate_lead', \{ cta_location: lastCta, event_id: p\.event_id \}/);
+  assert.match(JS, /record\('generate_lead', \{ cta_location: lastCta, event_id: p\.event_id, form_place: place \}/);
   assert.match(JS, /location\.assign\(SCHEDULE \+ utmQuery\(\)\)/);
   assert.match(JS, /var UTM = TRACKING\.slice\(0, 5\);/, 'only utm_* parameters are carried to the calendar page');
   assert.doesNotMatch(JS + SJS, /chris@|sales@|callvixsolutions@|callvixsupport\.com|noreply@/, 'no email address in page scripts');
@@ -225,7 +225,7 @@ test('send.php: Meta Conversions API is off without the server-only config, runs
   assert.match(PHP, /\$eventId = \$submissionId;/, 'the page submission id is the Meta event id');
   assert.match(JS, /function newId\(\) \{ return 'lead\.' \+ Date\.now\(\)\.toString\(36\) \+ '\.' \+ Math\.random\(\)\.toString\(36\)\.slice\(2, 8\); \}/);
   assert.match(JS, /p\.event_id = id;/);
-  assert.match(JS, /record\('generate_lead', \{ cta_location: lastCta, event_id: p\.event_id \}/, 'the same id goes to the dataLayer for the browser pixel');
+  assert.match(JS, /record\('generate_lead', \{ cta_location: lastCta, event_id: p\.event_id, form_place: place \}/, 'the same id goes to the dataLayer for the browser pixel');
   assert.match(JS, /record\('callvix_video_progress', \{ video_percent: String\(pct\) \}\)/);
 });
 
@@ -420,7 +420,7 @@ test('interaction fixes (12 Nov 2026): email typo hint, announced errors', async
   assert.match(LCSS, /\.cv3b-field__hint-use\{[^}]*min-height:44px;/, 'the suggestion is a 44px tap target');
   // the suggestion rule, run from the real file
   const src = read(`${DIR}/assets/cv3b.js`);
-  const body = src.slice(src.indexOf('var COMMON'), src.indexOf('var emailInput'));
+  const body = src.slice(src.indexOf('var COMMON'), src.indexOf('function tidyInputs'));
   const suggestEmail = new Function(body + '\nreturn suggestEmail;')();
   const want = { 'jo@gmial.com': 'jo@gmail.com', 'jo@gmail.con': 'jo@gmail.com', 'jo@yaho.com': 'jo@yahoo.com', 'jo@hotmial.com': 'jo@hotmail.com',
     'jo@icloud.co': 'jo@icloud.com', 'jo@comcast.nte': 'jo@comcast.net', 'jo@acme.con': 'jo@acme.com',
@@ -437,17 +437,17 @@ test('form measurement (13 Dec 2026): details_started ignores button focus, deta
   assert.match(JS, /var autoFocus = false;/);
   assert.match(JS, /form\.addEventListener\('focusin', function \(\) \{ if \(!autoFocus\) markStarted\(\); \}\);/);
   assert.match(JS, /form\.addEventListener\('pointerdown', markStarted\);/);
-  const onInput = between(JS, "form.addEventListener('input', function (e) {", '\n    });');
+  const onInput = between(JS, "form.addEventListener('input', function (e) {", '\n      });');
   assert.match(onInput, /t\.type === 'hidden' \|\| t\.type === 'checkbox' \|\| t\.name === 'website' \|\| !String\(t\.value \|\| ''\)\.trim\(\)\) return;/, 'hidden fields, the honeypot and empty values never count');
-  assert.match(onInput, /record\('callvix_booking_step', \{ booking_step: 'details_edited', cta_location: lastCta \}\);/);
+  assert.match(onInput, /record\('callvix_booking_step', \{ booking_step: 'details_edited', cta_location: lastCta, form_place: place \}\);/);
   assert.equal((JS.match(/booking_step: 'details_started'/g) || []).length, 1, 'one place records details_started');
   assert.match(JS, /var openedAt = Date\.now\(\), formStarted = false, formEdited = false, busy = false;/, 'own flag names: the video code has its own `started` in the same scope');
-  assert.doesNotMatch(between(JS, 'var markStarted', "record('callvix_booking_step', { booking_step: 'details_edited'"), /[^A-Za-z_]started\b|[^A-Za-z_]edited\b/, 'form code never touches the video flag');
+  assert.doesNotMatch(between(JS, 'function markStarted', "record('callvix_booking_step', { booking_step: 'details_edited'"), /[^A-Za-z_]started\b|[^A-Za-z_]edited\b/, 'form code never touches the video flag');
   // run the real handlers: a button focus is not a start; a click, then typing, gives one start and one edit
   const src = read(`${DIR}/assets/cv3b.js`);
-  const start = src.indexOf('    var markStarted'), end = src.indexOf("\n\n", src.indexOf("form.addEventListener('input'"));
+  const start = src.indexOf('      function markStarted'), end = src.indexOf("\n\n", src.indexOf("form.addEventListener('input'"));
   const events = []; const state = {}; const h2 = {};
-  new Function('form', 'record', 'state', 'var formStarted = false, formEdited = false, lastCta = "hero"; var autoFocus = false; state.setAuto = function (v) { autoFocus = v; };\n' + src.slice(start, end))({ addEventListener: (t, f) => { h2[t] = f; } }, (n, p) => events.push(p.booking_step), state);
+  new Function('form', 'record', 'state', 'var formStarted = false, formEdited = false, lastCta = "hero", place = "hero"; var autoFocus = false; state.setAuto = function (v) { autoFocus = v; };\n' + src.slice(start, end))({ addEventListener: (t, f) => { h2[t] = f; } }, (n, p) => events.push(p.booking_step), state);
   state.setAuto(true); h2.focusin(); state.setAuto(false);
   assert.deepEqual(events, [], 'button focus is not counted');
   h2.input({ target: { type: 'text', name: 'website', value: 'x' } });
@@ -541,7 +541,7 @@ test('calendar: dedupe across tabs, stable transaction ID across browsers, separ
 });
 
 test('accepted lead waits for the Ads container and has a bounded fallback', () => {
-  const source = JS.slice(JS.indexOf('function countLead('), JS.indexOf('function say(text)'));
+  const source = JS.slice(JS.indexOf('var counted = {};'), JS.indexOf('/* ---------------- the booking form, once per copy'));
   function fixture() {
     const timers = new Map(), events = [], state = {};
     let visits = 0;
@@ -551,7 +551,7 @@ test('accepted lead waits for the Ads container and has a bounded fallback', () 
       window: {dataLayer: [], setTimeout: (fn, ms) => timers.set(ms, fn)},
       record: (event, props, opts) => { if (event === 'generate_lead') events.push({props, opts}); }
     };
-    vm.runInNewContext(source + "\ncountLead({event_id:'lead.test.one',phone:'2025550143'});", context);
+    vm.runInNewContext(source + "\ncountLead({event_id:'lead.test.one',phone:'2025550143'}, 'hero');", context);
     assert.equal(events.length, 1);
     assert.equal(events[0].props.event_id, 'lead.test.one');
     return { done: events[0].opts.eventCallback, tick: ms => timers.get(ms)(), visits: () => visits };

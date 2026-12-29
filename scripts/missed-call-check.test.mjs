@@ -45,7 +45,7 @@ test('script: one generate_lead with lead_type after "accepted", never the calen
   assert.match(between(block, "if (outcome === 'accepted') {", 'return;'), /countCheck\(p\); finish\(true\);/);
   assert.equal((block.match(/countCheck\(p\)/g) || []).length, 2, 'defined once, called once');
   assert.doesNotMatch(block, /goToCalendar|SCHEDULE|lead_ok'|callvix_booking_step'|cvx_lead_sub|lastCta/);
-  assert.match(JS, /video_percent: undefined, lead_type: undefined \};/, 'lead_type is cleared for every other event');
+  assert.match(JS, /video_percent: undefined, lead_type: undefined, form_place: undefined \};/, 'lead_type is cleared for every other event');
 });
 
 test('send.php: own subject and fields for a check; bookings keep their subject, record and calendar receipt', () => {

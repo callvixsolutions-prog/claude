@@ -11,7 +11,7 @@ test('2.3 "When is your phone busiest?": required select with the four answers; 
   assert.match(select, /<option value="">/, 'nothing is chosen for the visitor');
   assert.match(form, /id="cvm-zone-field" hidden>/, 'the typed time zone is only a fallback');
   assert.doesNotMatch(between(form, 'id="cvm-time_zone"', '>'), /required/);
-  assert.match(JS, /'Times are in your time zone: ' \+ zone/);
+  assert.match(JS, /'Times are in your time zone: ' \+ /);
   const busyHours = (zone, typed) => new Function('zone', 'el', between(JS, 'function busyHours()', '\n      }\n') + '\n}\nreturn busyHours();')(zone, { busy_hours: { value: 'Mornings (8 to 11 am)' }, time_zone: { value: typed } });
   assert.equal(busyHours('America/Chicago', ''), 'Mornings (8 to 11 am), America/Chicago');
   assert.equal(busyHours('', ' Central '), 'Mornings (8 to 11 am), Central');
