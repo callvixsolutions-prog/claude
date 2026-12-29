@@ -445,11 +445,11 @@ test('closing (D2): booking heading, agenda, qualifier, reassurance line, and th
 
 /* FAQ and small fixes (owner-approved 8 Nov 2026, after the Clarity review): smoother answers with the same facts,
    the hero label and pest list as plain text (visitors tapped them like buttons), and a working Microsoft privacy link. */
-test('FAQ (D2, 13 Dec 2026): four answers, full card terms without a notice period, same claims rules', () => {
+test('FAQ (D2, 13 Dec 2026; eight questions since 29 Dec 2026): full card terms without a notice period, same claims rules', () => {
   const faq = between(PAGE, 'id="faq"', '</section>');
-  const qs = [...faq.matchAll(/<details><summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], text(m[2])]);
-  assert.deepEqual(qs.map((q) => q[0]), ['Are the people answering real?', 'Do we need the CRM add-on to book visits?', 'How do billing and cancelling work?', 'What do you need from us to start?']);
-  const bill = qs[2][1];
+  const qs = [...faq.matchAll(/<details(?: open)?><summary>([^<]+)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => [m[1], text(m[2])]);
+  assert.deepEqual(qs.map((q) => q[0]), ['Are the people answering real?', 'Will callers know they’ve reached an outside service?', 'Can we keep our phone number?', 'What hours can you cover?', 'What happens when a call doesn’t fit our rules?', 'Do we need the CRM add-on to book visits?', 'How do billing and cancelling work?', 'What do you need from us to start?']);
+  const bill = qs[6][1];
   for (const part of ['Your first month’s fee is due when you sign', 'on the same day each month, you pay the coming month’s fee plus the previous month’s call charges',
     'Before your start date, cancelling takes effect at once.', 'refunded in full if onboarding hasn’t begun', 'If we cancel or can’t provide the service before your start date, you get a full refund.',
     'After your start date, either of us can cancel by email.', 'the last charge is pro-rated by the day', 'one final charge covers any calls not yet billed',
