@@ -217,6 +217,25 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 .lp-call{margin:-6px 0 16px;font-size:16px;color:var(--ink)}
 .lp-call a{font-weight:700;white-space:nowrap}
 .book-qual{margin-top:18px;font-size:15px;color:#c3cbea}
+/* 29 Dec 2026 (owner brief): the monthly estimate, between the price card and the billing terms. */
+.est{display:grid;gap:20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px 18px}
+.est[hidden],.est [hidden]{display:none}
+.est__in,.est__out{min-width:0}
+.est h3{font-size:22px;margin-bottom:14px}
+.est__step{display:flex;gap:8px;max-width:270px}
+.est__step button{flex:none;width:52px;min-height:52px;border:2px solid var(--brand);border-radius:10px;background:#fff;color:var(--brand);font:700 26px/1 var(--sans);cursor:pointer}
+.est__step input{min-width:0;text-align:center;font-weight:700;font-size:20px;-moz-appearance:textfield;appearance:textfield}
+.est__step input::-webkit-outer-spin-button,.est__step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.est__check{display:flex;gap:12px;align-items:center;min-height:48px;font-size:17px;color:var(--ink);cursor:pointer}
+.est__step+.est__check{margin-top:10px}
+.est__check input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--brand)}
+.est__more{min-height:44px;padding:0;border:0;background:none;color:var(--brand);font:700 17px/1.3 var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.est__small{font-size:15px;line-height:1.45;margin-top:10px}
+.est__total{font-size:18px;font-weight:700;color:var(--ink)}
+.est__total b{display:block;font:800 44px/1.1 var(--sans);letter-spacing:-.02em;color:var(--brand);margin-top:4px}
+.est__sum{font-size:17px;margin-top:6px;color:var(--ink);overflow-wrap:anywhere}
+.est .btn{width:100%;margin-top:18px;text-align:center;text-wrap:balance}
+@media (min-width:900px){.est{grid-template-columns:1fr 1fr;gap:48px;padding:32px 36px;align-items:center}}
 .cv3b-sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(10,20,50,.12)}
 .cv3b-sticky[hidden]{display:none}
 .cv3b-sticky .btn{flex:1;min-height:50px;font-size:17px}

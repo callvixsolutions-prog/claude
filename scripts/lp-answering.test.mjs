@@ -83,8 +83,8 @@ test('calendar guard: no flag = straight back to the landing page with no GTM; a
 
 test('booking buttons all lead to the form; steps line updated', () => {
   const ctas = [...PAGE.matchAll(/<a class="btn btn--book"(?: id="[^"]+")? href="#book" data-cv3b-book data-cta="([a-z_]+)">([^<]+)</g)].map((m) => [m[1], m[2].trim()]);
-  assert.deepEqual(ctas.map((c) => c[0]), ['header', 'hero', 'after_proof', 'pricing', 'sticky_mobile']);
-  for (const [, label] of ctas) assert.equal(label, 'Book a 20-minute call');
+  assert.deepEqual(ctas.map((c) => c[0]), ['header', 'hero', 'after_proof', 'estimate', 'pricing', 'sticky_mobile']);
+  for (const [cta, label] of ctas) assert.equal(label, cta === 'estimate' ? 'Talk through this estimate on a 20-minute call' : 'Book a 20-minute call');
   assert.match(JS, /lead\.scrollIntoView\(/);
   assert.match(JS, /else if \(firstField\) \{ autoFocus = true; firstField\.focus\(\{ preventScroll: true \}\); autoFocus = false; \}/);
   const steps = between(PAGE, '<ol class="progress"', '</ol>');
