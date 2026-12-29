@@ -259,9 +259,17 @@ match the host · **429** rate-limited.
 Live since 27 Oct 2026 (built from review "Page B"). Paid-traffic page: `noindex`, not in `sitemap.xml`
 or `llms.txt`. Everything it uses is in its own folder `pest-control-answering-service/`:
 `index.html`, `schedule/index.html`, `send.php`, `assets/` (cv3b.css, cv3b.js, schedule.js, font, images,
-`video/`). No other page loads these files. Tests: `scripts/lp-answering.test.mjs` (in `npm test`).
+`video/`). No other page loads these files. Tests: `scripts/lp-answering.test.mjs`, `scripts/missed-call-check.test.mjs`,
+`scripts/lp-dec29/` and `scripts/lp-rebuild/` (all in `npm test`).
 
-**Flow.** Every booking button scrolls to the form "Book your 20-minute call" (name, business name, mobile,
+**Layout rebuild (29 Dec 2026, owner brief).** One commit and one test file (`scripts/lp-rebuild/2-N.test.mjs`) per numbered item.
+Styles are in `assets/lpd.css`, one block per section; after editing run `node scripts/lp-inline-css.mjs`. The booking form is on the page
+twice: in the first screen (`#book`, ids `cv3b-*`) and as the first tab in `#missed-call-check` (ids `cv3b2-*`); the second tab is the
+missed-call check, and any link to `#missed-call-check` opens it. Both copies must stay identical (a test compares them). `cv3b.js` runs the
+same code on each, allows one request at a time, counts one accepted request once, and then shows "Your details are saved" in the other
+copy. `form_place` (`hero` or `bottom`) is added to the booking events in the data layer only; `send.php` does not get it.
+
+**Flow.** Every booking button scrolls to the first-screen form "Book a 20-minute call" (name, business name, mobile,
 email). The form is a normal HTML form posting to `send.php`; the script adds inline validation, sends the
 lead as JSON in the background (never waiting more than 1.2 s; one background retry on failure), fires
 `generate_lead`, stores first name, name and email in `sessionStorage` (never the URL), sets `lead_ok` and
@@ -292,8 +300,8 @@ Both point at `/pest-control-answering-service/`, never the homepage. Retargetin
 form); Meta "LP visitors - 30 days (no lead)", "Video viewers - 30 days (no lead)" (VideoPlay) and "Leads - 180 days (exclude)" (Lead event). Exclude the
 leads list from every campaign on both platforms.
 
-**Missed-call check (27 Dec 2026, owner brief).** A second, no-cost step: the outline button in the first screen opens the
-form in `#missed-call-check`, just above the booking section. It posts to the same `send.php` with
+**Missed-call check (27 Dec 2026, owner brief).** A second, no-cost step: the link in the first screen opens the
+form's tab in `#missed-call-check`. It posts to the same `send.php` with
 `lead_type=missed_call_check` and one extra required field, `busy_hours`. The email subject starts "Missed-call check request",
 and the record line also has `lead_type` and `busy_hours` (`phone` is the number to call). The answer is shown on the page;
 these visitors never get `lead_ok` or the calendar, and send no `callvix_booking_step`. `generate_lead` fires once, after
