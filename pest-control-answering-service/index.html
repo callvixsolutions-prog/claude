@@ -26,6 +26,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<!-- The hero photo: phones get the 480px file, everything wider picks from both (same choice as the <picture> in the hero). -->
+<link rel="preload" as="image" type="image/webp" imagesrcset="/pest-control-answering-service/assets/cv3b-tech-480.webp" media="(max-width: 480px)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/pest-control-answering-service/assets/cv3b-tech-480.webp 480w, /pest-control-answering-service/assets/cv3b-tech-640.webp 640w" imagesizes="(max-width: 899px) calc(100vw - 40px), 540px" media="(min-width: 480.02px)" fetchpriority="high">
 <link rel="icon" href="/assets/favicon.ico?v=2" sizes="any">
 <!-- The page's styles are inlined, so the first paint does not wait for a stylesheet.
      Source of truth: assets/lpd.css. After editing it, run  node scripts/lp-inline-css.mjs  (a test checks they match). -->
@@ -466,7 +469,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
   .check .sec-lede{font-size:17px}
 }
 </style>
-<script src="/pest-control-answering-service/assets/cv3b.js?v=20261227a" defer></script>
+<script src="/pest-control-answering-service/assets/cv3b.js?v=20261229a" defer></script>
 </head>
 <body id="top">
 <svg class="cv3b-sprite" aria-hidden="true" focusable="false">
@@ -494,7 +497,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
       <blockquote class="quote-mini"><q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes.</q><cite><b>Omar Abouhussein</b>, Owner, PestMaster of Naperville &amp; Wheaton, IL</cite></blockquote>
     </div>
     <figure class="scene">
-      <img src="/pest-control-answering-service/assets/cv3b-tech-640.webp" srcset="/pest-control-answering-service/assets/cv3b-tech-480.webp 480w, /pest-control-answering-service/assets/cv3b-tech-640.webp 640w" sizes="(max-width: 899px) calc(100vw - 40px), 540px" width="640" height="427" decoding="async" alt="A pest control technician pauses a treatment outside a house to answer his phone.">
+      <picture><source media="(max-width: 480px)" srcset="/pest-control-answering-service/assets/cv3b-tech-480.webp" width="480" height="320"><img src="/pest-control-answering-service/assets/cv3b-tech-640.webp" srcset="/pest-control-answering-service/assets/cv3b-tech-480.webp 480w, /pest-control-answering-service/assets/cv3b-tech-640.webp 640w" sizes="(max-width: 899px) calc(100vw - 40px), 540px" width="640" height="427" decoding="async" fetchpriority="high" loading="eager" alt="A pest control technician pauses a treatment outside a house to answer his phone."></picture>
       <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
     </figure>
   </div>
@@ -532,7 +535,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
     <h2 class="sec-label" id="proof-h">From a pest control owner we answer for</h2>
     <figure class="proof-quote">
       <blockquote>Callvix Solutions took the time to understand how we run our business. Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes. Setup was straightforward, and they’ve been easy to work with.</blockquote>
-      <figcaption><img src="/pest-control-answering-service/assets/cv3b-pestmaster-mark.webp" width="56" height="56" alt="PestMaster logo"><span><b>Omar Abouhussein</b>Owner, PestMaster of Naperville &amp; Wheaton, IL</span></figcaption>
+      <figcaption><img src="/pest-control-answering-service/assets/cv3b-pestmaster-mark.webp" width="56" height="56" loading="lazy" decoding="async" alt="PestMaster logo"><span><b>Omar Abouhussein</b>Owner, PestMaster of Naperville &amp; Wheaton, IL</span></figcaption>
     </figure>
     <div id="cv3b-video-slot"></div>
     <p class="proof-cta"><a class="btn btn--book" href="#book" data-cv3b-book data-cta="after_proof">Book a 20-minute call</a></p>
@@ -770,7 +773,7 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 </main>
 <footer>
   <div class="wrap">
-    <img src="/pest-control-answering-service/assets/cv3b-logo-white.webp" width="120" height="41" alt="Callvix Solutions">
+    <img src="/pest-control-answering-service/assets/cv3b-logo-white.webp" width="120" height="41" loading="lazy" decoding="async" alt="Callvix Solutions">
     <p>Human answering and booking support for U.S. pest control companies.</p>
     <p>Questions? Email <a href="mailto:contact@callvixsolutions.com">contact@callvixsolutions.com</a></p>
     <p>© 2026 Callvix Solutions · <a href="/privacy-policy">Privacy</a> · <a href="/terms">Terms</a></p>
