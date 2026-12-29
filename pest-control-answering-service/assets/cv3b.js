@@ -43,6 +43,15 @@
   var TRACKING = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid'];
   var UTM = TRACKING.slice(0, 5);
 
+  /* Two facts only the owner can supply (29 Dec 2026, owner brief). OFF and empty = nothing is rendered, no gap is left.
+     phone: shown only inside the staffed window (days 1 = Monday … 7 = Sunday, times in tz), because a number is offered
+     only when a person will answer it. display like "(555) 123-4567", e164 like "+15551234567".
+     setupTime: adds "How fast can we start?" to the questions, with text as the answer. */
+  var LP_CONFIG = {
+    phone: { enabled: false, display: '', e164: '', days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', tz: 'America/New_York' },
+    setupTime: { enabled: false, text: '' }
+  };
+
   var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -499,6 +508,49 @@
       });
     }());
   }
+
+  /* ---------------- owner-supplied phone number and start time (LP_CONFIG) ---------------- */
+  function phoneOpen(cfg, now) {
+    if (!cfg.enabled || !cfg.display || !/^\+1\d{10}$/.test(cfg.e164)) return false;
+    try {
+      var part = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: cfg.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(now).forEach(function (x) { part[x.type] = x.value; });
+      var day = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(part.weekday) + 1, time = part.hour + ':' + part.minute;
+      return cfg.days.indexOf(day) !== -1 && time >= cfg.start && time < cfg.end;
+    } catch (e) { return false; }              // the time can't be read: show nothing rather than a number nobody answers
+  }
+  (function () {
+    var cfg = LP_CONFIG.phone, shown = [];
+    if (cfg.enabled) {
+      var link = function (label, cls) {
+        var a = document.createElement('a');
+        a.href = 'tel:' + cfg.e164; a.textContent = label; if (cls) a.className = cls;
+        return a;
+      };
+      var place = function (node, parent, before) { if (parent) { parent.insertBefore(node, before || null); shown.push(node); } };
+      var refresh = function () {
+        var open = phoneOpen(cfg, new Date());
+        if (open === shown.length > 0) return;
+        if (!open) { shown.forEach(function (n) { n.remove(); }); shown = []; return; }
+        var nav = $('.cv3b-header nav'), bar = $('#cv3b-sticky'), line = document.createElement('p');
+        if (nav) place(link('Call ' + cfg.display, 'nav-link'), nav, $('.btn', nav));
+        var call = link('Call', 'link'); call.setAttribute('aria-label', 'Call ' + cfg.display);
+        if (bar) place(call, bar, $('.btn', bar));
+        line.className = 'lp-call';
+        line.appendChild(document.createTextNode('Rather talk now? ')); line.appendChild(link('Call ' + cfg.display));
+        line.appendChild(document.createTextNode('. A real person answers.'));
+        if (form) place(line, form.parentNode, form);
+      };
+      refresh(); window.setInterval(refresh, 30000);
+    }
+    var setup = LP_CONFIG.setupTime, last = $('#faq details:last-of-type');
+    if (setup.enabled && setup.text && last) {
+      var d = document.createElement('details'), s = document.createElement('summary'), t = document.createElement('p');
+      s.textContent = 'How fast can we start?'; t.textContent = setup.text;
+      d.appendChild(s); d.appendChild(t); last.after(d);
+    }
+  }());
 
   /* ---------------- phone-only sticky button ---------------- */
   var observeBook = function () { /* set below when the bar runs */ };

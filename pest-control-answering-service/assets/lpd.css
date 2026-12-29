@@ -212,6 +212,9 @@ footer a{color:#dfe5ff}
 .cv3b-reassure{font-size:15px;font-weight:600;color:var(--ink);margin-top:12px}
 .cv3b-consent{font-size:14px;color:var(--muted);margin-top:8px}
 .cv3b-form__alert{background:#fdecee;color:var(--bad);border-radius:10px;padding:12px 14px;font-weight:600;margin-top:14px}
+.cv3b-mail a{display:inline-block;padding:4px 0}
+.lp-call{margin:-6px 0 16px;font-size:16px;color:var(--ink)}
+.lp-call a{font-weight:700;white-space:nowrap}
 .book-qual{margin-top:18px;font-size:15px;color:#c3cbea}
 .cv3b-sticky{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(10,20,50,.12)}
 .cv3b-sticky[hidden]{display:none}
