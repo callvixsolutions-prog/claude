@@ -594,7 +594,7 @@
     }).observe(heroCta);
     new IntersectionObserver(function (entries) {
       var en = entries[entries.length - 1];
-      bookingReached = en.isIntersecting || en.boundingClientRect.top < 0;
+      bookingReached = en.isIntersecting;      // the form card sits in the first screen; once it is passed the bar may show
       update();
     }).observe(bookSection);
     /* no second, identical button on screen: the bar steps aside while another booking button is visible */
