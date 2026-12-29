@@ -85,7 +85,8 @@
     // Two steps since 14 Dec 2026 (Your details, Pick a time): once booked, both are done.
     for (var i = 0; i < steps.length; i++) { steps[i].className = 'is-done'; steps[i].removeAttribute('aria-current'); }
     if (title) title.textContent = first ? 'You\u2019re booked, ' + first + '.' : 'You\u2019re booked.';
-    var panel = $('#cv3b-booked'), later = $('.cv3b-schedule__later');
+    var panel = $('#cv3b-booked'), later = $('.cv3b-schedule__later'), saved = $('#cv3b-saved');
+    if (saved) saved.hidden = true;
     if (box) box.hidden = true;
     if (fallback) fallback.hidden = true;
     if (later) later.hidden = true;

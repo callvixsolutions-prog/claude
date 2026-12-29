@@ -397,7 +397,7 @@ test('See pricing (D2): a link right after the hero button, to #pricing, where t
 });
 
 test('calendar page booked state (31 Oct 2026): says "You’re booked", marks both steps done (two steps since 14 Dec 2026), and a refresh shows that instead of the calendar; booking still counted once', () => {
-  assert.match(SCHED, /assets\/schedule\.js\?v=20261223c"/, 'schedule.js cache-busted');
+  assert.match(SCHED, /assets\/schedule\.js\?v=20261229a"/, 'schedule.js cache-busted');
   const panel = between(SCHED, '<div class="cv3b-booked" id="cv3b-booked" hidden>', '</div>');
   assert.match(panel, /Your calendar invite is on its way to your email, with the time and how to join the call\./);
   assert.match(panel, /Need a different time\? Use the reschedule link in that email\./);

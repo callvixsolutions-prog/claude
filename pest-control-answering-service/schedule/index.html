@@ -40,11 +40,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 [data-callvix-v3b] .cv3b-booked{border:0}
 [data-callvix-v3b] .cv3b-schedule__later,[data-callvix-v3b] .cv3b-cal__fallback{color:#d7ddf5}
 [data-callvix-v3b] .cv3b-schedule .cv3b-link{color:#ffd77a}
+[data-callvix-v3b] .cv3b-schedule__saved{margin:10px 0 0;font-size:18px;line-height:1.5;color:#d7ddf5}
 [data-callvix-v3b] .cv3b-footer{background:#0a1336}
 /* Page background = footer colour, so a short page (the booked state) has no white strip under the footer (14 Dec 2026). */
 html[data-callvix-v3b],html[data-callvix-v3b] body{background:#0a1336}
 </style>
-<script src="/pest-control-answering-service/assets/schedule.js?v=20261223c" defer></script>
+<script src="/pest-control-answering-service/assets/schedule.js?v=20261229a" defer></script>
 </head>
 <body class="cv3b-schedule-page">
 <header class="cv3b-header cv3b-header--plain">
@@ -61,6 +62,7 @@ html[data-callvix-v3b],html[data-callvix-v3b] body{background:#0a1336}
         <li class="is-current" aria-current="step"><span class="cv3b-next__n" aria-hidden="true">2</span>Pick a time</li>
       </ol>
       <h1 class="cv3b-schedule__title" id="cv3b-schedule-title" tabindex="-1">Thanks. Pick a time for your 20-minute call.</h1>
+      <p class="cv3b-schedule__saved" id="cv3b-saved">Your details are saved. Pick a time that suits you.</p>
       <div class="cv3b-cal" id="cv3b-cal" aria-busy="true">
         <p class="cv3b-cal__status" id="cv3b-cal-status" role="status">Loading available times…</p>
       </div>
