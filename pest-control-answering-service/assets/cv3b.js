@@ -660,7 +660,7 @@
   var observeBook = function () { /* set below when the bar runs */ };
   var sticky = $('#cv3b-sticky'), heroCta = $('#cv3b-hero-cta'), bookSection = $('#book');
   if (sticky && heroCta && bookSection && 'IntersectionObserver' in window && window.matchMedia) {
-    var phoneMq = window.matchMedia('(max-width: 768px)');
+    var phoneMq = window.matchMedia('(max-width: 899px)');   // the widths where the page is one column
     var heroGone = false, bookingReached = false, otherCtaVisible = 0;
     var update = function () {
       var a = document.activeElement, typing = !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
@@ -689,7 +689,8 @@
       others.forEach(function (el) { io.observe(el); });
       observeBook = function (el) { io.observe(el); };
       // The bar also offers the missed-call check, so it waits for that button to leave too, and never covers its form.
-      ['#cvm-hero-cta', '#missed-call-check'].forEach(function (sel) { if ($(sel)) io.observe($(sel)); });
+      // The card with the two forms, or the whole section when there is no such card; and the footer, the end of the page.
+      [$('#cvm-hero-cta'), $('#start-card') || $('#missed-call-check'), $('footer')].forEach(function (el) { if (el) io.observe(el); });
     }
     document.addEventListener('focusin', update);
     document.addEventListener('focusout', function () { window.setTimeout(update, 0); });
