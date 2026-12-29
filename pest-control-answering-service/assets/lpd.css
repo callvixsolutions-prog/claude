@@ -148,16 +148,15 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 
 /* ==== Testimonial ==== */
 
-.proof-quote blockquote{font-size:clamp(20px,2.2vw,27px);line-height:1.45;color:var(--proof-ink,var(--ink));font-weight:500;letter-spacing:-.01em}
-.proof-quote blockquote::before{content:"“";display:block;font:800 68px/.6 Georgia,serif;color:var(--accent);margin-bottom:16px}
-.proof-quote figcaption{display:flex;align-items:center;gap:14px;margin-top:22px;font-size:17px;color:var(--proof-sub,var(--body))}
-.proof-quote figcaption img{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#fff}
-.proof-quote figcaption b{display:block;color:var(--proof-ink,var(--ink))}
-.proof{background:var(--navy);color:#d7ddf5;--proof-ink:#fff;--proof-sub:#c3cbea}
-.proof .wrap{max-width:900px}
-.proof .sec-label{color:#9fd8e3}
-.proof-cta{margin-top:32px}
-.proof h2.sec-label{color:#9fd8e3}
+.proof{padding:30px 0;background:#fff;border-bottom:1px solid #e4e7f0}
+.proof-quote{display:flex;align-items:center;gap:24px}
+.proof-quote img{flex:none;width:64px;height:64px;border-radius:50%;background:#e9f3ec}
+.proof-quote blockquote{font-size:19px;font-weight:600}
+.proof-quote blockquote::before{content:"“"}
+.proof-quote blockquote::after{content:"”"}
+.proof-quote figcaption{margin-top:8px;font-size:15px;color:var(--body)}
+.proof-quote figcaption b{color:var(--ink)}
+@media (max-width:899px){.proof-quote{flex-direction:column;align-items:flex-start;gap:16px}}
 
 /* ==== When you can’t pick up ==== */
 
