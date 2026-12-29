@@ -595,7 +595,8 @@
       });
       others.forEach(function (el) { io.observe(el); });
       observeBook = function (el) { io.observe(el); };
-      if ($('#missed-call-check')) io.observe($('#missed-call-check'));   // and never covers the missed-call check form
+      // The bar also offers the missed-call check, so it waits for that button to leave too, and never covers its form.
+      ['#cvm-hero-cta', '#missed-call-check'].forEach(function (sel) { if ($(sel)) io.observe($(sel)); });
     }
     document.addEventListener('focusin', update);
     document.addEventListener('focusout', function () { window.setTimeout(update, 0); });

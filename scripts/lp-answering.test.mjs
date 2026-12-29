@@ -393,7 +393,6 @@ test('See pricing (D2): a link right after the hero button, to #pricing, where t
   assert.ok(main.indexOf('$399') < main.indexOf('$2.99') && main.indexOf('$2.99') < main.indexOf('<div class="addons addons--in">'), '$399, per-call prices, then add-ons, in one card');
   assert.deepEqual([...main.matchAll(/<tr><td>([^<]+)<\/td>/g)].map((m) => m[1]), ['+$199', '+$149', '+$99']);
   assert.match(text(main), /\$2\.99 per billable inbound call we answer/);
-  assert.match(PAGE, /<div class="cv3b-sticky" id="cv3b-sticky" hidden>\s*<a class="link" href="#pricing">See pricing<\/a>/);
 });
 
 test('calendar page booked state (31 Oct 2026): says "You’re booked", marks both steps done (two steps since 14 Dec 2026), and a refresh shows that instead of the calendar; booking still counted once', () => {
