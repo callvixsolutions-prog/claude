@@ -239,38 +239,31 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 
 /* ==== Video ==== */
 
-.video{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
-.video p{font-size:18px}
-@media (max-width:899px){
-  .video{grid-template-columns:1fr}
-}
-.proof .video{margin-top:40px}
-.proof .video p{color:#d7ddf5}
-.proof .video b{color:#fff}
-.cv3b-video__frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--navy);box-shadow:0 24px 56px rgba(11,27,63,.14)}
-.cv3b-video__facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:var(--navy);cursor:pointer}
+.see{padding:80px 0 84px}
+.see .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px;align-items:center}
+.see .btn{margin-top:30px}
+.cv3b-video__frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--deep);border:1px solid var(--brand-line)}
+.cv3b-video__facade{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:var(--deep);cursor:pointer}
 .cv3b-video__facade picture,.cv3b-video__poster{display:block;width:100%;height:100%;object-fit:cover}
 .cv3b-video__facade:focus-visible{outline:3px solid var(--accent);outline-offset:-6px}
-.cv3b-video__play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:12px;padding:8px 22px 8px 8px;border-radius:999px;background:var(--navy);color:#fff;font:700 18px/1 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.cv3b-video__play-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
-.cv3b-video__play-icon svg{fill:currentColor;stroke:none;margin-left:3px}
-.cv3b-video__player{display:block;width:100%;height:100%;background:var(--navy)}
+.cv3b-video__play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.cv3b-video__play svg{display:block;width:38px;height:38px;fill:currentColor}
+.cv3b-video__player{display:block;width:100%;height:100%;background:var(--deep)}
 .cv3b-video__frame iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
-.cv3b-video__end{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(11,27,63,.94);color:#dfe5ff}
-.cv3b-video__end[hidden]{display:none}
-.cv3b-video__end-title{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.01em;text-wrap:balance}
+.cv3b-video__end{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;background:rgba(10,19,54,.94);color:var(--on-navy)}
+.cv3b-video__end-title{font-size:22px;line-height:1.3;font-weight:800;color:#fff;letter-spacing:-.01em;text-wrap:balance}
 .cv3b-video__end .cv3b-btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:12px 22px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:700 17px/1.2 var(--sans);text-decoration:none}
-.cv3b-video__again{padding:6px 10px;border:0;background:none;color:#dfe5ff;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cv3b-video__again{min-height:44px;padding:6px 10px;border:0;background:none;color:var(--on-navy);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .cv3b-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:899px){
-  .cv3b-video__frame{border-radius:12px}
-  .cv3b-video__play{gap:10px;padding:6px 18px 6px 6px;font-size:16px}
-  .cv3b-video__play-icon{width:44px;height:44px}
-  .cv3b-video__end{gap:8px;padding:12px}
+  .see{padding:52px 0 60px}
+  .see .wrap{grid-template-columns:minmax(0,1fr);gap:34px}
+  .cv3b-video__frame{border-radius:14px}
+  .cv3b-video__play{width:68px;height:68px}
+  .cv3b-video__play svg{width:30px;height:30px}
+  .cv3b-video__end{gap:6px;padding:10px}
   .cv3b-video__end-title{font-size:17px}
 }
-.proof .video{grid-template-columns:1fr}
-.proof .cv3b-video__frame{box-shadow:none}
 
 /* ==== Your rules ==== */
 
@@ -559,10 +552,19 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 
 <!-- ==== Video ==== -->
 
-<section class="proof" id="video" aria-label="Video: how a call is handled">
+<section class="see on-navy" id="video" aria-labelledby="video-h">
   <div class="wrap">
     <div id="cv3b-video-slot"></div>
-    <p class="proof-cta"><a class="btn btn--book" href="#book" data-cv3b-book data-cta="after_proof">Book a 20-minute call</a></p>
+    <div>
+      <p class="sec-label">See it before you call</p>
+      <h2 class="sec-title" id="video-h">Watch one call get booked.</h2>
+      <ul class="ticks" role="list">
+        <li>We check the address against your service area.</li>
+        <li>We offer only the slots you approve.</li>
+        <li>The booking reaches your office straight away.</li>
+      </ul>
+      <a class="btn btn--book" href="#book" data-cv3b-book data-cta="after_proof">Book a 20-minute call</a>
+    </div>
   </div>
 </section>
 
@@ -745,14 +747,14 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 
 <!-- ==== Video player ==== -->
 
-<!-- Explainer video (LP_VIDEO in assets/cv3b.js). The script inserts this into #cv3b-video-slot under Omar's quote;
-     nothing loads until the visitor presses play. -->
+<!-- Explainer video (LP_VIDEO in assets/cv3b.js). The script inserts this into #cv3b-video-slot. The player loads when the
+     visitor comes near it or presses play, never at page load. -->
 <template id="cv3b-tpl-video">
-  <div class="video cv3b-video" id="cv3b-video">
+  <div class="cv3b-video" id="cv3b-video">
     <div class="cv3b-video__frame" data-cv3b-vid>
       <button class="cv3b-video__facade" type="button" aria-label="Play the video: see how a call is handled">
-        <picture><source type="image/webp" srcset="/pest-control-answering-service/assets/video/callvix-lp-poster-720.webp 720w, /pest-control-answering-service/assets/video/callvix-lp-poster-960.webp 960w, /pest-control-answering-service/assets/video/callvix-lp-poster.webp 1280w" sizes="(max-width: 920px) 100vw, 880px"><img class="cv3b-video__poster" src="/pest-control-answering-service/assets/video/callvix-lp-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>
-        <span class="cv3b-video__play"><span class="cv3b-video__play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z"/></svg></span>Play</span>
+        <picture><source type="image/webp" srcset="/pest-control-answering-service/assets/video/callvix-lp-poster-720.webp 720w, /pest-control-answering-service/assets/video/callvix-lp-poster-960.webp 960w, /pest-control-answering-service/assets/video/callvix-lp-poster.webp 1280w" sizes="(max-width: 899px) calc(100vw - 40px), 600px"><img class="cv3b-video__poster" src="/pest-control-answering-service/assets/video/callvix-lp-poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>
+        <span class="cv3b-video__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
       </button>
     </div>
   </div>
