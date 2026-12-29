@@ -740,40 +740,4 @@
       }
     }
   }
-
-  /* ---------------- monthly estimate (29 Dec 2026) ----------------
-     Counted in cents, so no total can be a cent off. The prices are the ones in the price card above it. */
-  function estimateMonth(calls, outbound, addons) {
-    var money = function (cents) { return '$' + (cents / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
-    var cents = 39900 + 299 * calls + 99 * outbound, sum = '$399 + ' + calls + ' \u00d7 $2.99';
-    if (outbound) sum += ' + ' + outbound + ' \u00d7 $0.99';
-    addons.forEach(function (price) { cents += price * 100; sum += ' + $' + price; });
-    return { total: money(cents), sum: sum };
-  }
-  var est = $('#cv3b-estimate');
-  if (est) {
-    var calls = $('#est-calls'), out = $('#est-out'), outBox = $('#est-out-box'), more = $('#est-more');
-    var extras = [[$('#est-hours'), 199], [$('#est-weekend'), 149], [$('#est-crm'), 99]];
-    var whole = function (input) { return Math.min(2000, Math.max(0, Math.round(Number(input.value)) || 0)); };
-    var showEstimate = function () {
-      var r = estimateMonth(whole(calls), outBox.hidden ? 0 : whole(out), extras.filter(function (x) { return x[0].checked; }).map(function (x) { return x[1]; }));
-      $('#est-total').textContent = r.total; $('#est-sum').textContent = r.sum;
-    };
-    est.addEventListener('input', showEstimate);
-    est.addEventListener('change', function (e) { if (e.target.type === 'number') e.target.value = whole(e.target); showEstimate(); });
-    est.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-est-step]');
-      if (!b) return;
-      var input = b.parentNode.querySelector('input');
-      input.value = whole(input) + Number(b.getAttribute('data-est-step')); input.value = whole(input);
-      showEstimate();
-    });
-    more.addEventListener('click', function () {
-      outBox.hidden = !outBox.hidden;
-      more.setAttribute('aria-expanded', String(!outBox.hidden));
-      more.textContent = outBox.hidden ? 'Add outbound calls' : 'Remove outbound calls';
-      showEstimate();
-    });
-    showEstimate(); est.hidden = false;      // a browser may have kept old values after a refresh
-  }
 }());
