@@ -567,7 +567,7 @@
       };
       refresh(); window.setInterval(refresh, 30000);
     }
-    var setup = LP_CONFIG.setupTime, last = $('#faq details:last-of-type');
+    var setup = LP_CONFIG.setupTime, last = Array.prototype.slice.call(document.querySelectorAll('#faq details')).pop();
     if (setup.enabled && setup.text && last) {
       var d = document.createElement('details'), s = document.createElement('summary'), t = document.createElement('p');
       s.textContent = 'How fast can we start?'; t.textContent = setup.text;

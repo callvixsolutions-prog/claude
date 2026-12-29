@@ -332,14 +332,19 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 
 /* ==== Questions ==== */
 
-.faq details{border-top:1px solid var(--line);max-width:820px}
-.faq details:last-of-type{border-bottom:1px solid var(--line)}
-.faq summary{min-height:56px;padding:15px 40px 15px 0;font-weight:700;color:var(--ink);font-size:18px;cursor:pointer;list-style:none;position:relative}
+.faq .sec-title{margin-top:0;text-align:center}
+.faq__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;margin-top:36px;align-items:start}
+.faq__col{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{position:relative;padding:18px 34px 18px 0;font-weight:700;font-size:17px;line-height:1.4;cursor:pointer;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";position:absolute;right:6px;top:12px;font-size:26px;color:var(--teal-ink)}
+.faq summary::after{content:"+";position:absolute;right:4px;top:12px;font-size:24px;line-height:1.5;font-weight:400;color:var(--teal)}
 .faq details[open] summary::after{content:"–"}
-.faq details p{padding:0 0 18px;max-width:44em}
-.faq h2{margin-bottom:20px}
+.faq details p{margin:0 0 18px;font-size:16px;line-height:1.55;color:var(--body)}
+@media (max-width:899px){
+  .faq__cols{grid-template-columns:minmax(0,1fr);margin-top:26px}
+  .faq__col+.faq__col{border-top:0}
+}
 
 /* ==== Two ways to start ==== */
 
@@ -627,12 +632,20 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 <section class="faq on-light" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
     <h2 class="sec-title" id="faq-h">Questions owners ask</h2>
-    <details open><summary>Are the people answering real?</summary><p>Yes. Every call is answered by a real, trained person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.</p></details>
-    <details><summary>Will callers know they’ve reached an outside service?</summary><p>We answer in your company’s name, using the greeting you approve.</p></details>
-    <details><summary>Can we keep our phone number?</summary><p>Yes. Keep your business number and forward calls to us. You can stop forwarding at any time. Your office can answer first and send us the overflow, or send us every call.</p></details>
-    <details><summary>What hours can you cover?</summary><p>Nine hours in a row each weekday, Monday to Friday, in a window you choose in your time zone. You can add up to four more weekday hours next to them (+$199 a month) or agreed weekend hours (+$149 a month). Service is not provided on U.S. federal holidays unless agreed in writing.</p></details>
-    <details><summary>What happens when a call doesn’t fit our rules?</summary><p>If no approved slot is open, we send your office a callback request. Anything not on your instructions goes to your team.</p></details>
-    <details><summary>Do we need the CRM add-on to book visits?</summary><p>No. Booking is included, and booking details reach your office by text or email. With CRM entry ($99 a month), a person enters customer details, notes and bookings in your system by hand, using access you grant and can remove at any time.</p></details><details><summary>How do billing and cancelling work?</summary><p>Your first month’s fee is due when you sign, and onboarding starts once it’s paid. After that, on the same day each month, you pay the coming month’s fee plus the previous month’s call charges.</p><p>Before your start date, cancelling takes effect at once. Your first payment is refunded in full if onboarding hasn’t begun; if it has, that payment is kept and nothing more is due. If we cancel or can’t provide the service before your start date, you get a full refund.</p><p>After your start date, either of us can cancel by email. The last charge is pro-rated by the day, and one final charge covers any calls not yet billed.</p><p>If a charge fails, we tell you by email. If it isn’t paid within 7 days, we may pause the service until it is, and the monthly fee continues during a pause.</p></details><details><summary>What do you need from us to start?</summary><p>Your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. We’ll walk you through it during setup.</p></details>
+    <div class="faq__cols">
+      <div class="faq__col">
+        <details open><summary>Are the people answering real?</summary><p>Yes. Every call is answered by a real, trained person, never a recording or a bot. They answer in your company’s name and follow the information and booking rules you approve.</p></details>
+        <details><summary>Will callers know they’ve reached an outside service?</summary><p>We answer in your company’s name, using the greeting you approve.</p></details>
+        <details><summary>Can we keep our phone number?</summary><p>Yes. Keep your business number and forward calls to us. You can stop forwarding at any time. Your office can answer first and send us the overflow, or send us every call.</p></details>
+        <details><summary>What hours can you cover?</summary><p>Nine hours in a row each weekday, Monday to Friday, in a window you choose in your time zone. You can add up to four more weekday hours next to them (+$199 a month) or agreed weekend hours (+$149 a month). Service is not provided on U.S. federal holidays unless agreed in writing.</p></details>
+      </div>
+      <div class="faq__col">
+        <details><summary>What happens when a call doesn’t fit our rules?</summary><p>If no approved slot is open, we send your office a callback request. Anything not on your instructions goes to your team.</p></details>
+        <details><summary>Do we need the CRM add-on to book visits?</summary><p>No. Booking is included, and booking details reach your office by text or email. With CRM entry ($99 a month), a person enters customer details, notes and bookings in your system by hand, using access you grant and can remove at any time.</p></details>
+        <details><summary>How do billing and cancelling work?</summary><p>Your first month’s fee is due when you sign, and onboarding starts once it’s paid. After that, on the same day each month, you pay the coming month’s fee plus the previous month’s call charges.</p><p>Before your start date, cancelling takes effect at once. Your first payment is refunded in full if onboarding hasn’t begun; if it has, that payment is kept and nothing more is due. If we cancel or can’t provide the service before your start date, you get a full refund.</p><p>After your start date, either of us can cancel by email. The last charge is pro-rated by the day, and one final charge covers any calls not yet billed.</p><p>If a charge fails, we tell you by email. If it isn’t paid within 7 days, we may pause the service until it is, and the monthly fee continues during a pause.</p></details>
+        <details><summary>What do you need from us to start?</summary><p>Your greeting, the questions to ask callers, your services and the prices we may quote, your service area and booking windows, and who to call for urgent issues. We’ll walk you through it during setup.</p></details>
+      </div>
+    </div>
   </div>
 </section>
 
