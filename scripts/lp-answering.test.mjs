@@ -259,14 +259,17 @@ test('retired landing pages: gone from the site, 301 to the live page in one hop
   assert.ok(at('^pest-control-call-demo(') < at('# 5. Remove trailing slash'), 'before the trailing-slash rule');
 });
 
-test('D2 opening (13 Dec 2026): eyebrow, headline, sentence, booking row, Book + See pricing; Omar quote on desktop only; bottom bar never doubles a visible button', () => {
+test('D2 opening (13 Dec 2026): eyebrow, headline, sentence, booking row, Book + See pricing; Omar quote; bottom bar never doubles a visible button', () => {
   const copy = between(PAGE, '<div class="copy">', '<figure class="scene">');
-  assert.deepEqual([...copy.matchAll(/class="(eyebrow|lede|appt|cta|quote-mini)"|<h1 /g)].map((m) => m[1] || 'h1'), ['eyebrow', 'h1', 'lede', 'appt', 'cta', 'quote-mini']);
-  assert.match(copy, /<h1 id="cv3b-hero-title">Stay on the job\. <span>We’ll take the call\.<\/span><\/h1>/);
+  assert.deepEqual([...copy.matchAll(/class="(eyebrow|hero-sub|lede|appt|cta|quote-mini)"|<h1 /g)].map((m) => m[1] || 'h1'), ['eyebrow', 'h1', 'hero-sub', 'lede', 'appt', 'cta', 'quote-mini']);
+  // 29 Dec 2026 (owner brief): the H1 names the service, the old headline is the line under it (not a heading)
+  assert.match(copy, /<h1 id="cv3b-hero-title">Pest control answering service with real people<\/h1>\s*<p class="hero-sub">Stay on the job\. <span>We’ll take the call\.<\/span><\/p>/);
+  assert.equal((PAGE.match(/<h1[ >]/g) || []).length, 1, 'one H1');
   assert.match(copy, /<p class="lede">When you or your office can’t pick up, a real person answers in your company’s name\. If the job fits your rules, we book it into a time you’ve approved\.<\/p>/, 'two-sentence opening (owner, 14 Dec 2026)');
   assert.equal(text(between(copy, '<div class="appt"', '</div>')).replace(/^[^>]*>\s*/, ''), 'New booking Tue 9–11 am General pest visit · Dana R., ants in the kitchen');
   assert.match(copy, /<q>Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes\.<\/q><cite><b>Omar Abouhussein<\/b>, Owner, PestMaster of Naperville &amp; Wheaton, IL<\/cite>/);
-  assert.match(LCSS, /@media \(max-width:899px\)\{[^}]*\.scene \.appt\{display:none\}\s*\.quote-mini\{display:none\}/, 'no hero quote on phones');
+  assert.match(LCSS, /\.copy \.appt\{order:1;[^}]*\}\s*\.hero \.scene\{order:2;[^}]*\}\s*\.copy \.quote-mini\{order:3;/, 'phones: booking card, photo, quote after the buttons');
+  assert.doesNotMatch(LCSS, /\.quote-mini\{display:none\}/);
   assert.ok(PAGE.includes('Their team answers our calls professionally, follows our booking rules, and enters customer details and appointments accurately in FieldRoutes. Setup was straightforward, and they’ve been easy to work with.'), 'the full testimonial stays, word for word');
   assert.doesNotMatch(PAGE, /Oak Valley Pest Control’s calendar|class="cal /, 'the calendar card is gone');
   assert.match(JS, /slot\.appendChild\(vtpl\.content\.cloneNode\(true\)\);/);
@@ -561,8 +564,6 @@ test('14 Dec 2026: price and what the call gives them sit right under the hero b
   assert.match(text, /\$399 a month for 9 weekday hours \+ \$2\.99 per answered call/);
   assert.match(text, /Month-to-month · No setup fee/);
   assert.doesNotMatch(text, /per inbound call|per minute/);
-  // on small phones the hero parts are re-ordered; the note keeps the button's slot so it stays under it
-  assert.match(LCSS, /\.copy \.cta\{order:4\}\n\s*\.copy \.cta-note\{order:4\}/);
 });
 
 /* Run the deployed message listener without submitting data or loading third-party scripts. */

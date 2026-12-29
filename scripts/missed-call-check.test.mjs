@@ -17,8 +17,8 @@ const PAGE = read('index.html'), JS = read('assets/cv3b.js'), CSS = read('assets
 const HERO = between(PAGE, '<div class="copy">', '<figure class="scene">');
 const SECTION = between(PAGE, '<section class="check on-light" id="missed-call-check"', '</section>');
 
-test('service name above the headline: exact words, 18px on desktop, 16px on phones', () => {
-  assert.match(HERO, /<p class="eyebrow">Pest control answering service with real people<\/p>\s*<h1 id="cv3b-hero-title">Stay on the job\. <span>We’ll take the call\.<\/span><\/h1>/);
+test('line above the headline: exact words, 18px on desktop, 16px on phones', () => {
+  assert.match(HERO, /<p class="eyebrow">For U\.S\. pest control and exterminator companies<\/p>\s*<h1 /);
   assert.ok(!PAGE.includes('Live answering for U.S. pest control companies'));
   const rules = [...CSS.matchAll(/\.eyebrow\{[^}]*font-size:([\d.]+)px/g)].map((m) => m[1]);
   assert.deepEqual(rules.slice(-2), ['18', '16'], 'the last two rules win');
