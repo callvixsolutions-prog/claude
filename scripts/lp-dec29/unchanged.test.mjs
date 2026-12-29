@@ -11,11 +11,14 @@ test('robots, canonical, title and sitemap unchanged', () => {
 });
 
 test('booking form consent: exact SMS label, unticked and optional; the calling line word for word', () => {
-  const form = between(PAGE, 'id="cv3b-form"', '</form>');
-  assert.equal(text(between(form, '<label for="cv3b-sms">', '</label>')), 'I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our Terms and Privacy Policy.');
-  assert.match(form, /<input id="cv3b-sms" name="sms_consent" type="checkbox" value="yes">/);
+  const copies = ['cv3b-', 'cv3b2-'].filter((p) => PAGE.includes(`id="${p}form"`));   // the form is on the page once or twice (layout rebuild)
+  for (const p of copies) {
+  const form = between(PAGE, `id="${p}form"`, '</form>');
+  assert.equal(text(between(form, `<label for="${p}sms">`, '</label>')), 'I agree to receive text messages from Callvix Solutions about my inquiry, scheduled calls and account updates. Message frequency varies. Message and data rates may apply. Reply HELP for help or STOP to opt out. See our Terms and Privacy Policy.');
+  assert.ok(form.includes(`<input id="${p}sms" name="sms_consent" type="checkbox" value="yes">`));
   assert.ok(text(form).includes('By continuing, you agree we can call you about this request.'));
-  assert.equal((PAGE.match(/name="sms_consent"/g) || []).length, 1, 'the missed-call check form has no SMS checkbox');
+  }
+  assert.equal((PAGE.match(/name="sms_consent"/g) || []).length, copies.length, 'the missed-call check form has no SMS checkbox');
 });
 
 test('no claims the brief rules out', () => {

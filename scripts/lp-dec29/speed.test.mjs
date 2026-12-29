@@ -21,5 +21,5 @@ test('2.8 the page\'s own files: 30 days in the browser, set in its own folder; 
   const h = read('pest-control-answering-service/assets/.htaccess');
   assert.deepEqual([...new Set(h.match(/"access plus [^"]+"/g))], ['"access plus 30 days"']);
   assert.doesNotMatch(h, /Rewrite/, 'never touches the site\'s rewrite rules');
-  assert.match(PAGE, /assets\/cv3b\.js\?v=20261229b"/);
+  assert.match(PAGE, /assets\/cv3b\.js\?v=20261229c"/);
 });

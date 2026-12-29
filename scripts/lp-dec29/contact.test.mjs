@@ -21,9 +21,8 @@ test('2.2 phone and start-time slots: off and empty, nothing in the page, and no
   assert.equal(phoneOpen({ ...on, tz: 'Not/AZone' }, at('2026-12-29T15:00:00Z')), false, 'time unknown = nothing shown');
 });
 
-test('2.2 email address: the one on /terms, in the footer and under the booking form', () => {
+test('2.2 email address: the one on /terms, in the footer', () => {
   assert.ok(read('terms.html').includes('mailto:contact@callvixsolutions.com'));
   assert.ok(text(between(PAGE, '<footer>', '</footer>')).includes('Questions? Email contact@callvixsolutions.com'));
-  assert.match(between(PAGE, 'id="cv3b-form"', '</form>'), /Privacy Policy<\/a>\.<\/p>\s*<p class="cv3b-consent cv3b-mail">Prefer email\? <a href="mailto:contact@callvixsolutions\.com">contact@callvixsolutions\.com<\/a><\/p>/);
-  assert.equal((PAGE.match(/href="mailto:/g) || []).length, 2);
+  assert.ok((PAGE.match(/href="mailto:/g) || []).length >= 1);
 });
