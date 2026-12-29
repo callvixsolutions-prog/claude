@@ -192,14 +192,26 @@ select.cv3b-input{-webkit-appearance:none;appearance:none;padding-right:42px;cur
 
 /* ==== When you can’t pick up ==== */
 
-.ex-stat{display:flex;align-items:baseline;gap:14px;margin-top:16px;max-width:36em}
-.ex-stat b{font:800 44px/1 var(--sans);color:var(--brand);letter-spacing:-.02em;flex:none}
-.ex-stat span{font-size:18px;color:var(--ink);font-weight:600;line-height:1.4}
+.stay{background:var(--bg);padding:80px 0 88px}
+.stay .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:64px;align-items:center}
+.stay h2 span{color:var(--teal)}
+.scene{position:relative}
+.scene img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;background:#d9deea}
+.appt{position:absolute;left:20px;right:20px;bottom:-26px;padding:14px 18px;background:#fff;border-radius:14px;border-left:6px solid var(--accent);box-shadow:0 14px 34px rgba(16,29,77,.18)}
+.appt__when{margin-left:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.appt__what{display:block;margin-top:6px;font-size:15px;line-height:1.4;color:var(--body)}
+.appt__what b{color:var(--ink)}
+.ex-stat{display:flex;gap:18px;align-items:center;margin-top:26px;padding:18px 22px;background:#fff;border:1px solid #e1e5ef;border-radius:14px}
+.ex-stat b{flex:none;font-size:52px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.ex-stat span{font-size:16px;line-height:1.45;font-weight:600}
 @media (max-width:899px){
-  .ex-stat b{font-size:38px}
-  .ex-stat span{font-size:17px}
+  .stay{padding:48px 0 60px}
+  .stay .wrap{grid-template-columns:minmax(0,1fr);gap:58px}
 }
-.stay{padding:40px 0;background:var(--bg)}
+@media (max-width:380px){
+  .ex-stat{padding:16px;gap:14px}
+  .ex-stat b{font-size:44px}
+}
 
 /* ==== One call, three steps ==== */
 
@@ -506,9 +518,22 @@ footer .tm{flex-basis:100%;font-size:14px;color:#98a2c9}
 
 <!-- ==== When you can’t pick up ==== -->
 
-<section class="stay on-light" aria-label="Unanswered calls">
+<section class="stay on-light" aria-labelledby="stay-h">
   <div class="wrap">
-  <p class="ex-stat"><b>78%</b><span>of surveyed U.S. consumers said an unanswered call had led them to take their business elsewhere.</span></p>
+    <figure class="scene">
+      <img src="/pest-control-answering-service/assets/cv3b-tech-640.webp" srcset="/pest-control-answering-service/assets/cv3b-tech-480.webp 480w, /pest-control-answering-service/assets/cv3b-tech-640.webp 640w" sizes="(max-width: 899px) calc(100vw - 40px), 480px" width="640" height="427" loading="lazy" decoding="async" alt="A pest control technician pauses a treatment outside a house to answer his phone.">
+      <div class="appt" role="img" aria-label="New booking: Tuesday 9 to 11 am, general pest visit for Dana R., ants in the kitchen."><span class="cal__new">New booking</span><span class="appt__when">Tue 9–11 am</span><span class="appt__what"><b>General pest visit</b> · Dana R., ants in the kitchen</span></div>
+    </figure>
+    <div>
+      <p class="sec-label">When you can’t pick up</p>
+      <h2 class="sec-title" id="stay-h">Stay on the job. <span>We’ll take the call.</span></h2>
+      <p class="ex-stat"><b>78%</b><span>of surveyed U.S. consumers said an unanswered call had led them to take their business elsewhere.</span></p>
+      <ul class="ticks" role="list">
+        <li>A real person answers in your company’s name.</li>
+        <li>Jobs that fit your rules are booked into a time you’ve approved.</li>
+        <li>If no approved slot is open, your office gets a callback request.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
