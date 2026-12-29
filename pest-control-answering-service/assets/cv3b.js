@@ -615,14 +615,14 @@
     if (phoneMq.addEventListener) phoneMq.addEventListener('change', update);
   }
 
-  /* ---------------- page behaviour: buttons, questions, estimate (29 Dec 2026) ---------------- */
+  /* ---------------- page behaviour: buttons and questions (29 Dec 2026) ---------------- */
   function ctaOf(a) {
     var href = a.getAttribute('href') || '';
     return a.hasAttribute('data-cv3b-book') ? 'book' : a.hasAttribute('data-cvm-open') ? 'check' : href === '#pricing' ? 'pricing'
       : href.indexOf('tel:') === 0 ? 'phone' : href.indexOf('mailto:') === 0 ? 'email' : '';
   }
   function placeOf(a) {
-    var spots = [['.cv3b-sticky', 'sticky'], ['.cv3b-header', 'header'], ['footer', 'footer'], ['#cv3b-video', 'video'], ['#cv3b-estimate', 'estimate']];
+    var spots = [['.cv3b-sticky', 'sticky'], ['.cv3b-header', 'header'], ['footer', 'footer'], ['#cv3b-video', 'video']];
     for (var i = 0; i < spots.length; i++) if (a.closest(spots[i][0])) return spots[i][1];
     var s = a.closest('section');
     return !s ? 'other' : s.classList.contains('hero') ? 'hero' : s.id || 'other';
@@ -633,13 +633,6 @@
     var q = e.target.closest && e.target.closest('#faq summary');
     if (q && !q.parentNode.open) note('callvix_lp_faq_open', { question: q.textContent.trim() });
   });
-  (function () {
-    var box = $('#cv3b-estimate'), used = false;
-    var use = function () { if (!used) { used = true; note('callvix_lp_estimate_used'); } };
-    if (!box) return;
-    box.addEventListener('input', use);
-    box.addEventListener('click', function (e) { if (e.target.closest('button')) use(); });
-  }());
 
   /* ---------------- explainer video ---------------- */
   if (LP_VIDEO) {

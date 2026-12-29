@@ -301,16 +301,14 @@ these visitors never get `lead_ok` or the calendar, and send no `callvix_booking
 `cta_location` to GA4 but not `lead_type`, so use `cta_location` to tell the two apart in GA4. Tests:
 `scripts/missed-call-check.test.mjs`, and `_callvix-live-tools/missed-call-check-flow.mjs` (real page + real PHP, no network).
 
-**Owner brief of 29 Dec 2026.** Nine changes, one commit each (2.1 to 2.9), so each can be reverted alone (2.10, naming the source of the 78% line, was dropped by the owner); tests in `scripts/lp-dec29/`
+**Owner brief of 29 Dec 2026.** One commit per change, so each can be reverted alone. Live: 2.1 to 2.5 and 2.7 to 2.9. Dropped by the owner: 2.6 (the monthly estimate, live for a few hours on 29 Dec) and 2.10 (naming the source of the 78% line); tests in `scripts/lp-dec29/`
 (one file per change) and `_callvix-live-tools/lp-brief-dec29-flow.mjs` (browser, real `send.php`, no network).
 - `LP_CONFIG` at the top of `cv3b.js` holds two facts only the owner can supply, both off and empty: `phone` (a number shown in the header,
   the phone bar and above the booking form, only inside its staffed days and hours) and `setupTime` (adds "How fast can we start?" to the questions).
   Off means nothing is rendered. `e164` must be `+1` and ten digits, or the number stays hidden.
 - The missed-call check asks "When is your phone busiest?" with a list. The script adds the browser's time zone, so `busy_hours` reads
   "Mornings (8 to 11 am), America/Chicago"; `send.php` is unchanged.
-- "Estimate your month" is worked out in the page (`estimateMonth`, in cents). It isn't sent: `send.php` has no field for it. A price change
-  must be made there too.
-- New events `callvix_lp_cta_click`, `_estimate_used`, `_faq_open`, `_video_play` and `_form_error` go to the data layer and to Clarity. Tag Manager
+- New events `callvix_lp_cta_click`, `_faq_open`, `_video_play` and `_form_error` go to the data layer and to Clarity. Tag Manager
   forwards none of them to GA4 or the ad accounts.
 - `assets/.htaccess` keeps this page's files for 30 days, so a changed script needs a new `?v=` and a changed image a new name.
 
