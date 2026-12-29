@@ -40,8 +40,8 @@ test('section: right before the booking section, exact wording, five required la
     'Request my missed-call check',
     'By continuing, you agree we can call this number for the check and contact you about the result. See our Privacy Policy.',
     'Your missed-call check is requested. We’ll call in your busy hours and email the report within 2 business days of the last call.']) assert.ok(t.includes(s), s);
-  const fields = [...SECTION.matchAll(/<label class="cv3b-label" for="cvm-(\w+)">([^<]+)<\/label>\s*<p class="cv3b-field__error" id="cvm-\1-error" hidden><\/p>\s*<input class="cv3b-input" id="cvm-\1" name="\1" [^>]* required aria-describedby="cvm-\1-error/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(fields, [['name', 'Your name'], ['business', 'Pest control company (as on Google)'], ['phone', 'Business phone number to call'], ['busy_hours', 'Busiest hours and time zone'], ['email', 'Email for the report']]);
+  const fields = [...SECTION.matchAll(/<label class="cv3b-label" for="cvm-(\w+)">([^<]+)<\/label>\s*<p class="cv3b-field__error" id="cvm-\1-error" hidden><\/p>\s*<(?:input|select) class="cv3b-input" id="cvm-\1" name="\1" [^>]*\brequired aria-describedby="cvm-\1-error/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(fields, [['name', 'Your name'], ['business', 'Pest control company (as on Google)'], ['phone', 'Business phone number to call'], ['busy_hours', 'When is your phone busiest?'], ['email', 'Email for the report']]);
   assert.match(SECTION, /<input type="hidden" name="lead_type" value="missed_call_check">/);
   for (const k of ['page_url', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'fbclid']) assert.ok(SECTION.includes(`<input type="hidden" name="${k}" value="">`), k);
   assert.match(SECTION, /name="website" type="text" tabindex="-1" autocomplete="off"/);

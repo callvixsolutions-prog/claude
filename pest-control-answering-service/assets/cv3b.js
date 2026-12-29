@@ -416,7 +416,7 @@
       var el = checkForm.elements, LABEL = button.textContent;
       var RULES = {
         name: CHECKS.name, business: CHECKS.business, phone: CHECKS.phone,
-        busy_hours: function (v) { return v.length >= 3 ? '' : 'Please enter your busiest hours and time zone, like Mon–Fri 8–11 am Central.'; },
+        busy_hours: function (v) { return v ? '' : 'Please choose when your phone is busiest.'; },
         email: CHECKS.email
       };
       checkForm.noValidate = true;
@@ -434,6 +434,16 @@
         input.addEventListener('input', function () { if (input.hasAttribute('aria-invalid')) verify(name); });
       });
       tidyInputs(el.email, $('#cvm-email-hint'), verify, el.phone);
+
+      // The browser's time zone goes with the answer (29 Dec 2026), so nobody has to type it. No zone = an optional field.
+      var zone = '', zoneLine = $('#cvm-zone');
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* old browser */ }
+      if (zone) { zoneLine.textContent = 'Times are in your time zone: ' + zone.replace(/_/g, ' '); zoneLine.hidden = false; }
+      else $('#cvm-zone-field').hidden = false;
+      function busyHours() {
+        var where = zone || el.time_zone.value.trim();
+        return el.busy_hours.value + (where ? ', ' + where : '');
+      }
 
       function finish(focus) {
         checkForm.hidden = true; done.hidden = false;
@@ -472,6 +482,7 @@
         var p = {};
         ['lead_type', 'name', 'business', 'busy_hours', 'email', 'website', 'page_url'].concat(TRACKING).forEach(function (k) { p[k] = el[k].value.trim(); });
         p.phone = digits(el.phone.value);
+        p.busy_hours = busyHours();            // "Mornings (8 to 11 am), America/Chicago"
         p.first_visit = describeVisit(readVisit('cvx_visit_first'));
         p.latest_visit = describeVisit(readVisit('cvx_visit_latest'));
         p.elapsed_ms = Date.now() - openedAt;
