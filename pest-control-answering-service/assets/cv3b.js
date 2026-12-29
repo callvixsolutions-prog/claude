@@ -65,6 +65,15 @@
       (window.dataLayer = window.dataLayer || []).push(p);
     } catch (e) { /* measurement must never break the page */ }
   }
+  /* Page behaviour (29 Dec 2026, owner brief): what visitors press, open and get wrong. Tag Manager forwards none of
+     these; they show in the data layer and as Clarity events. Never a lead, never a booking, never what was typed. */
+  function note(name, params) {
+    try {
+      (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, params));
+      if (typeof window.clarity === 'function') window.clarity('event', name);
+    } catch (e) { /* measurement must never break the page */ }
+  }
+  function noteLeadType(type) { try { if (typeof window.clarity === 'function') window.clarity('set', 'lead_type', type); } catch (e) { /* as above */ } }
   function store(key, value) { try { sessionStorage.setItem(key, value); } catch (e) { /* private mode */ } }
   function stored(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
 
@@ -176,6 +185,7 @@
       var input = f.elements[name], err = document.getElementById(prefix + name + '-error');
       if (!input || !err) return;
       if (msg) {
+        if (!input.hasAttribute('aria-invalid')) note('callvix_lp_form_error', { form: f === form ? 'booking' : 'missed_call_check', field: name });
         input.setAttribute('aria-invalid', 'true');
         err.innerHTML = ICON; err.appendChild(document.createTextNode(msg)); err.hidden = false;
       } else {
@@ -352,6 +362,7 @@
         (window.dataLayer = window.dataLayer || []).push({ user_data: ud });
         record('callvix_booking_step', { booking_step: 'details_sent', cta_location: lastCta });
         record('generate_lead', { cta_location: lastCta, event_id: p.event_id }, { eventCallback: onTagsComplete, eventTimeout: 1700 });
+        noteLeadType('booking');
         window.dataLayer.push({ user_data: undefined });
       } catch (e) { /* measurement must never block the visitor */ }
     }
@@ -468,6 +479,7 @@
         try {
           (window.dataLayer = window.dataLayer || []).push({ user_data: { phone_number: '+1' + p.phone, email: p.email.toLowerCase() } });
           record('generate_lead', { cta_location: CTA, event_id: p.event_id, lead_type: CTA });
+          noteLeadType(CTA);
           window.dataLayer.push({ user_data: undefined });
         } catch (e) { /* measurement must never block the visitor */ }
       }
@@ -603,6 +615,32 @@
     if (phoneMq.addEventListener) phoneMq.addEventListener('change', update);
   }
 
+  /* ---------------- page behaviour: buttons, questions, estimate (29 Dec 2026) ---------------- */
+  function ctaOf(a) {
+    var href = a.getAttribute('href') || '';
+    return a.hasAttribute('data-cv3b-book') ? 'book' : a.hasAttribute('data-cvm-open') ? 'check' : href === '#pricing' ? 'pricing'
+      : href.indexOf('tel:') === 0 ? 'phone' : href.indexOf('mailto:') === 0 ? 'email' : '';
+  }
+  function placeOf(a) {
+    var spots = [['.cv3b-sticky', 'sticky'], ['.cv3b-header', 'header'], ['footer', 'footer'], ['#cv3b-video', 'video'], ['#cv3b-estimate', 'estimate']];
+    for (var i = 0; i < spots.length; i++) if (a.closest(spots[i][0])) return spots[i][1];
+    var s = a.closest('section');
+    return !s ? 'other' : s.classList.contains('hero') ? 'hero' : s.id || 'other';
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'), cta = a && ctaOf(a);
+    if (cta) note('callvix_lp_cta_click', { cta: cta, location: placeOf(a) });
+    var q = e.target.closest && e.target.closest('#faq summary');
+    if (q && !q.parentNode.open) note('callvix_lp_faq_open', { question: q.textContent.trim() });
+  });
+  (function () {
+    var box = $('#cv3b-estimate'), used = false;
+    var use = function () { if (!used) { used = true; note('callvix_lp_estimate_used'); } };
+    if (!box) return;
+    box.addEventListener('input', use);
+    box.addEventListener('click', function (e) { if (e.target.closest('button')) use(); });
+  }());
+
   /* ---------------- explainer video ---------------- */
   if (LP_VIDEO) {
     var vtpl = document.getElementById('cv3b-tpl-video'), slot = $('#cv3b-video-slot');
@@ -611,7 +649,7 @@
       var frame = $('[data-cv3b-vid]'), facade = frame && $('.cv3b-video__facade', frame), played = false;
       var reached = {};
       var progress = function (pct) { if (!reached[pct]) { reached[pct] = 1; record('callvix_video_progress', { video_percent: String(pct) }); } };
-      var markPlay = function () { if (!played) { played = true; record('callvix_video_play'); } };
+      var markPlay = function () { if (!played) { played = true; record('callvix_video_play'); note('callvix_lp_video_play'); } };
 
       /* When the video ends: a booking panel over the player (instead of YouTube's end screen of suggestions).
          "Watch again" closes it and restarts the video. */
